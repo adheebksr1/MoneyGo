@@ -544,7 +544,7 @@
         </div>
         <div>
           <div class="brand-title">MoneyGo</div>
-          <div class="brand-sub" id="modeLabel">Local Sandbox Mode</div>
+          <div class="brand-sub" id="modeLabel">Live Ready Mode</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -589,6 +589,11 @@
 
   <script>
     const ADMIN_EMAIL = "adheeb064@gmail.com";
+
+    // Optional: Paste your Supabase Project URL and Anon Key below so every visitor automatically uses them
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_ANON_KEY = "";
+    const DEFAULT_APP_SHARE_URL = "https://adeebksr1.github.io/MoneyGo/";
 
     const STORAGE_KEYS = {
       USERS: "moneygo_users_v1",
@@ -712,7 +717,7 @@
     const TRANSLATIONS = {
       en: {
         navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Local Sandbox Mode",
+        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
@@ -772,7 +777,7 @@
       },
       ml: {
         navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Local Sandbox Mode",
+        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
@@ -832,7 +837,7 @@
       },
       hi: {
         navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Local Sandbox Mode",
+        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
@@ -892,7 +897,7 @@
       },
       ar: {
         navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Local Sandbox Mode",
+        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
@@ -952,7 +957,7 @@
       },
       es: {
         navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Local Sandbox Mode",
+        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
@@ -1012,7 +1017,7 @@
       },
       fr: {
         navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Local Sandbox Mode",
+        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
@@ -1360,11 +1365,18 @@
 
     const BackendBridge = {
       getConfig() {
+        let saved = {};
         try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG)) || {};
+          saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG)) || {};
         } catch {
-          return {};
+          saved = {};
         }
+        return {
+          ...saved,
+          supabaseUrl: (saved.supabaseUrl || DEFAULT_SUPABASE_URL || "").trim(),
+          supabaseAnonKey: (saved.supabaseAnonKey || DEFAULT_SUPABASE_ANON_KEY || "").trim(),
+          appShareUrl: (saved.appShareUrl || DEFAULT_APP_SHARE_URL || "").trim()
+        };
       },
       saveConfig(cfg) {
         const prev = this.getConfig();
