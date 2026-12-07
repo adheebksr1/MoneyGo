@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>MoneyGo — Task, Survey & Gaming Rewards</title>
   <style>
     :root {
@@ -590,15 +592,16 @@
   <script>
     const ADMIN_EMAIL = "adheeb064@gmail.com";
 
-    // Optional: Paste your Supabase Project URL and Anon Key below so every visitor automatically uses them
-    const DEFAULT_SUPABASE_URL = "";
-    const DEFAULT_SUPABASE_ANON_KEY = "";
-    const DEFAULT_APP_SHARE_URL = "https://adeebksr1.github.io/MoneyGo/";
+    // Optional: Paste your Supabase Project URL and Publishable/Anon Key below so every visitor automatically uses them
+    const DEFAULT_SUPABASE_URL = "https://tdmfhzmwksedrpdqwixv.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_Qpkml_Bfh94cgt3deouA3A_UpWkvXMN";
+    const DEFAULT_APP_SHARE_URL = "https://adheebksr1.github.io/MoneyGo/";
 
     const STORAGE_KEYS = {
       USERS: "moneygo_users_v1",
       SESSION: "moneygo_session_v1",
-      CONFIG: "moneygo_config_v1"
+      CONFIG: "moneygo_config_v1",
+      ROTATION: "moneygo_rotation_v1"
     };
 
     const ENGLISH_QUOTES = [
@@ -610,7 +613,8 @@
       "Don't stop at obstacles — learn, adapt, and keep going."
     ];
 
-    const MICRO_SURVEYS = [
+    // Large pools so surveys, tasks, and games rotate every time or after completion
+    const SURVEY_POOL = [
       {
         id: "surv_1",
         title: "Shopping & Brand Poll",
@@ -640,10 +644,40 @@
         o1: ["Mini Games & Puzzles", "Videos & Shows", "Outdoor / Sports"],
         q2: "Ideal quick session length?",
         o2: ["5–10 mins", "15–30 mins", "30+ mins"]
+      },
+      {
+        id: "surv_4",
+        title: "Digital Payments & Offers Poll",
+        sub: "Quick feedback on cashbacks & rewards",
+        coins: 30,
+        q1: "Which reward format do you prefer?",
+        o1: ["Instant UPI / Cashback", "Gift Vouchers", "Gaming Credits"],
+        q2: "Do you check reward rules before redeeming?",
+        o2: ["Always", "Sometimes", "Rarely"]
+      },
+      {
+        id: "surv_5",
+        title: "Daily Routine & Productivity Survey",
+        sub: "2 quick questions on daily habits",
+        coins: 40,
+        q1: "When is your most active time of day?",
+        o1: ["Morning", "Afternoon", "Evening / Night"],
+        q2: "How do you track daily goals?",
+        o2: ["Phone Notes / Apps", "Mental Checklist", "Written Diary"]
+      },
+      {
+        id: "surv_6",
+        title: "Content & Short Video Poll",
+        sub: "Share what content keeps you engaged",
+        coins: 45,
+        q1: "What type of short content do you watch most?",
+        o1: ["Tech & Tips", "Entertainment & Drama", "Sports & News"],
+        q2: "Preferred video length?",
+        o2: ["Under 1 min", "1–5 mins", "5+ mins"]
       }
     ];
 
-    const MICRO_TASKS = [
+    const TASK_POOL = [
       {
         id: "task_1",
         title: "Explore App Features",
@@ -661,13 +695,34 @@
       {
         id: "task_3",
         title: "Profile & Link Check",
-        sub: "Review your profile & security shield and confirm",
+        sub: "Review your profile details & security shield",
         coins: 60,
-        confirmText: "I reviewed my profile details, device shield, and connection settings."
+        confirmText: "I reviewed my profile details, device shield, and link status."
+      },
+      {
+        id: "task_4",
+        title: "Payout Rule Verification",
+        sub: "Check minimum payout (5,000 Coins = ₹50) & 24h rule",
+        coins: 35,
+        confirmText: "I reviewed the minimum withdrawal rule and 24-hour credit policy."
+      },
+      {
+        id: "task_5",
+        title: "Ledger Integrity Check",
+        sub: "Inspect your SHA-256 coin ledger entries in History",
+        coins: 40,
+        confirmText: "I inspected my transaction ledger and integrity seals in History."
+      },
+      {
+        id: "task_6",
+        title: "Language & Display Check",
+        sub: "Test language selector & interface layout",
+        coins: 25,
+        confirmText: "I checked the language switcher and display settings."
       }
     ];
 
-    const GAMEZOP_GAMES = [
+    const GAME_POOL = [
       {
         id: "gz_1",
         title: "Gamezop: Stack & Tap",
@@ -691,8 +746,92 @@
         coins: 60,
         url: "https://www.gamezop.com/",
         secondsRequired: 8
+      },
+      {
+        id: "gz_4",
+        title: "Gamezop: Reflex Arena",
+        sub: "Launch arena game, play for 8s, then complete claim",
+        coins: 40,
+        url: "https://www.gamezop.com/",
+        secondsRequired: 8
+      },
+      {
+        id: "gz_5",
+        title: "Gamezop: Mind Match",
+        sub: "Launch match game, play for 8s, then complete claim",
+        coins: 45,
+        url: "https://www.gamezop.com/",
+        secondsRequired: 8
+      },
+      {
+        id: "gz_6",
+        title: "Gamezop: Arcade Rush",
+        sub: "Launch arcade game, play for 8s, then complete claim",
+        coins: 55,
+        url: "https://www.gamezop.com/",
+        secondsRequired: 8
       }
     ];
+
+    // Dynamic Activity Rotator Script: rotates automatically by time slot AND shifts whenever an item is completed or manually rotated
+    const ActivityRotator = {
+      slotDurationMs: 1000 * 60 * 30, // Every 30 minutes automatically rotates
+      getState() {
+        try {
+          const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTATION)) || {};
+          return {
+            manualShift: Number(s.manualShift) || 0,
+            completedShift: Number(s.completedShift) || 0,
+            completedIds: Array.isArray(s.completedIds) ? s.completedIds : []
+          };
+        } catch {
+          return { manualShift: 0, completedShift: 0, completedIds: [] };
+        }
+      },
+      saveState(next) {
+        localStorage.setItem(STORAGE_KEYS.ROTATION, JSON.stringify(next));
+      },
+      getTimeSlotIndex() {
+        return Math.floor(Date.now() / this.slotDurationMs);
+      },
+      pickRotatingSlice(pool, categoryKey, count = 3) {
+        if (!Array.isArray(pool) || pool.length === 0) return [];
+        const st = this.getState();
+        const catBonus = categoryKey === "survey" ? 1 : (categoryKey === "task" ? 2 : 3);
+        const totalOffset = this.getTimeSlotIndex() + st.manualShift + st.completedShift + catBonus;
+        const start = Math.abs(totalOffset) % pool.length;
+        const result = [];
+        for (let i = 0; i < Math.min(count, pool.length); i++) {
+          result.push(pool[(start + i) % pool.length]);
+        }
+        return result;
+      },
+      getActiveSurveys() {
+        return this.pickRotatingSlice(SURVEY_POOL, "survey", 3);
+      },
+      getActiveTasks() {
+        return this.pickRotatingSlice(TASK_POOL, "task", 3);
+      },
+      getActiveGames() {
+        return this.pickRotatingSlice(GAME_POOL, "game", 3);
+      },
+      onItemCompleted(itemId) {
+        const st = this.getState();
+        const nextIds = st.completedIds.includes(itemId) ? st.completedIds : [...st.completedIds, itemId];
+        this.saveState({
+          ...st,
+          completedShift: st.completedShift + 1,
+          completedIds: nextIds
+        });
+      },
+      rotateNow() {
+        const st = this.getState();
+        this.saveState({
+          ...st,
+          manualShift: st.manualShift + 1
+        });
+      }
+    };
 
     const TERMS_HTML = `
       <h4>1. Eligibility & Account Rules</h4>
@@ -702,7 +841,7 @@
       <p>Virtual coins earned inside MoneyGo have no cash value until redeemed under platform rules. Standard conversion rate is <strong>100 Coins = ₹1.00</strong>, subject to platform policy updates.</p>
 
       <h4>3. Daily Limits & Task Completion</h4>
-      <p>Daily Check-In is limited to a maximum of <strong>7 days</strong> (+10 Coins/day), and Daily Ads are limited to <strong>3 ads per day</strong> (+10 Coins/ad). Surveys, tasks, and games require genuine completion to earn coins and may be repeated when available.</p>
+      <p>Daily Check-In is limited to a maximum of <strong>7 days</strong> (+10 Coins/day), and Daily Ads are limited to <strong>3 ads per day</strong> (+10 Coins/ad). Surveys, tasks, and games require genuine completion to earn coins and rotate dynamically so you always get fresh activities.</p>
 
       <h4>4. Referrals & Anti-Fraud</h4>
       <p>Referral bonuses apply only to valid new signups. Self-referral or creating accounts on the same device to farm bonuses is prohibited and may lead to coin reversal or account restriction.</p>
@@ -737,12 +876,12 @@
         checkInDesc: "Claim <strong>+10 Coins/day</strong> for up to <strong>7 days</strong> only. Days claimed:",
         claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
         sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Repeatable)", surveysBadge: "Complete to Earn",
-        surveysDesc: "Answer both questions to complete a real survey. Repeatable anytime!",
-        tasksTitle: "⚡ Micro Tasks (Repeatable)", tasksBadge: "Complete to Earn",
-        tasksDesc: "Complete the task action & confirmation to earn coins. Repeatable anytime!",
-        gamesTitle: "🎮 Gamezop Micro Games (Repeatable)", gamesBadge: "Play & Complete",
-        gamesDesc: "Launch Gamezop, play through the session timer, and complete to claim. Repeatable anytime!",
+        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
+        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
+        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
+        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
+        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
+        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
         startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
         referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
         referDesc: "Invite friends and earn coins with sustainable reward rules.",
@@ -765,7 +904,7 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Completion Verified • Single-Tap Lock", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Save your web or app link below so others can easily open and share it.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -797,12 +936,12 @@
         checkInDesc: "പരമാവധി <strong>7 ദിവസത്തേക്ക് മാത്രം</strong> ദിവസം <strong>+10 Coins</strong> ക്ലെയിം ചെയ്യാം. പൂർത്തിയായ ദിവസങ്ങൾ:",
         claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
         sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (എത്ര തവണ വേണമെങ്കിലും ചെയ്യാം)", surveysBadge: "Complete to Earn",
-        surveysDesc: "രണ്ട് ചോദ്യങ്ങളും കൃത്യമായി ഉത്തരം നൽകി സർവേ പൂർത്തിയാക്കിയാൽ കോയിൻ ലഭിക്കും. പിന്നീടും എപ്പോൾ വേണമെങ്കിലും ചെയ്യാം!",
-        tasksTitle: "⚡ Micro Tasks (എത്ര തവണ വേണമെങ്കിലും ചെയ്യാം)", tasksBadge: "Complete to Earn",
-        tasksDesc: "ടാസ്ക് പൂർത്തിയാക്കി കൺഫേം ചെയ്താൽ കോയിൻ ലഭിക്കും. പിന്നീടും എപ്പോൾ വേണമെങ്കിലും ചെയ്യാം!",
-        gamesTitle: "🎮 Gamezop Micro Games (എത്ര തവണ വേണമെങ്കിലും ചെയ്യാം)", gamesBadge: "Play & Complete",
-        gamesDesc: "Gamezop ഗെയിം തുറന്ന് നിശ്ചിത സമയം കളിച്ച ശേഷം കംപ്ലീറ്റ് ചെയ്താൽ കോയിൻ ലഭിക്കും. പിന്നീടും എപ്പോൾ വേണമെങ്കിലും കളിക്കാം!",
+        surveysTitle: "📝 Micro Surveys (ഓട്ടോമാറ്റിക്കായി മാറുന്നവ)", surveysBadge: "Auto-Rotate",
+        surveysDesc: "രണ്ട് ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകി പൂർത്തിയാക്കാം. ഓരോ സമയത്തും ഒന്ന് ചെയ്ത ശേഷവും പുതിയവ മാറി വരും!",
+        tasksTitle: "⚡ Micro Tasks (ഓട്ടോമാറ്റിക്കായി മാറുന്നവ)", tasksBadge: "Auto-Rotate",
+        tasksDesc: "ടാസ്ക് പൂർത്തിയാക്കി കൺഫേം ചെയ്യാം. ഓരോ 30 മിനിറ്റിലും ഒന്ന് ചെയ്ത ശേഷവും മാറി വരും!",
+        gamesTitle: "🎮 Gamezop Micro Games (ഓട്ടോമാറ്റിക്കായി മാറുന്നവ)", gamesBadge: "Play & Rotate",
+        gamesDesc: "ഗെയിം തുറന്ന് നിശ്ചിത സമയം കളിച്ച ശേഷം ക്ലെയിം ചെയ്യാം. പുതിയ ഗെയിമുകൾ മാറി വരും!",
         startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
         referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
         referDesc: "കൂട്ടുകാരെ ക്ഷണിച്ച് കോയിൻ നേടാം — സുസ്ഥിരമായ റിവാർഡ് നിയമങ്ങൾ പ്രകാരം ബോണസ് നൽകുന്നു.",
@@ -825,7 +964,7 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Completion Verified • Single-Tap Lock", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "നിങ്ങളുടെ വെബ് ലിങ്ക് / ആപ്പ് ലിങ്ക് താഴെ സേവ് ചെയ്താൽ മറ്റുള്ളവർക്ക് എളുപ്പത്തിൽ ഷെയർ ചെയ്യാനും തുറക്കാനും കഴിയും.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -857,12 +996,12 @@
         checkInDesc: "अधिकतम <strong>7 दिनों तक</strong> प्रतिदिन <strong>+10 Coins</strong> क्लेम करें। पूर्ण दिन:",
         claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
         sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Repeatable)", surveysBadge: "Complete to Earn",
-        surveysDesc: "दोनों प्रश्नों के उत्तर देकर सर्वे पूरा करें। कभी भी दोबारा कर सकते हैं!",
-        tasksTitle: "⚡ Micro Tasks (Repeatable)", tasksBadge: "Complete to Earn",
-        tasksDesc: "टास्क पूरा करें और कन्फर्म करें। कभी भी दोबारा कर सकते हैं!",
-        gamesTitle: "🎮 Gamezop Micro Games (Repeatable)", gamesBadge: "Play & Complete",
-        gamesDesc: "Gamezop खोलें, टाइमर पूरा करें और क्लेम करें। कभी भी दोबारा खेल सकते हैं!",
+        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
+        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
+        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
+        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
+        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
+        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
         startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
         referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
         referDesc: "दोस्तों को आमंत्रित करें और टिकाऊ रिवॉर्ड नियमों के साथ कॉइन कमाएं।",
@@ -885,7 +1024,7 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Completion Verified • Single-Tap Lock", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "नीचे अपना ऐप या वेब लिंक सेव करें ताकि दूसरों को आसानी से साझा किया सके।",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -917,12 +1056,12 @@
         checkInDesc: "احصل على <strong>+10 Coins/يوم</strong> لمدة <strong>7 أيام فقط</strong>. الأيام المكتملة:",
         claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
         sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Repeatable)", surveysBadge: "Complete to Earn",
-        surveysDesc: "أجب عن السؤالين لإتمام الاستبيان. يمكن إعادته في أي وقت!",
-        tasksTitle: "⚡ Micro Tasks (Repeatable)", tasksBadge: "Complete to Earn",
-        tasksDesc: "أكمل المهمة وأكد الإنجاز للحصول على العملات. يمكن إعادتها في أي وقت!",
-        gamesTitle: "🎮 Gamezop Micro Games (Repeatable)", gamesBadge: "Play & Complete",
-        gamesDesc: "افتح اللعبة وأكمل وقت الجلسة للمطالبة بالمكافأة. يمكن إعادتها في أي وقت!",
+        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
+        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
+        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
+        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
+        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
+        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
         startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
         referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
         referDesc: "ادعُ أصدقاءك واكسب العملات وفق قواعد مكافآت مستدامة.",
@@ -945,7 +1084,7 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Completion Verified • Single-Tap Lock", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "احفظ رابط التطبيق أو الويب أدناه ليسهل فتحه ومشاركته مع الآخرين.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -977,12 +1116,12 @@
         checkInDesc: "Reclama <strong>+10 Coins/día</strong> hasta por <strong>7 días</strong> solamente. Días reclamados:",
         claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
         sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Repeatable)", surveysBadge: "Complete to Earn",
-        surveysDesc: "Responde ambas preguntas para completar la encuesta. ¡Repetible cuando quieras!",
-        tasksTitle: "⚡ Micro Tasks (Repeatable)", tasksBadge: "Complete to Earn",
-        tasksDesc: "Completa la tarea y confirma para ganar monedas. ¡Repetible cuando quieras!",
-        gamesTitle: "🎮 Gamezop Micro Games (Repeatable)", gamesBadge: "Play & Complete",
-        gamesDesc: "Abre el juego, completa el tiempo y reclama. ¡Repetible cuando quieras!",
+        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
+        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
+        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
+        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
+        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
+        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
         startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
         referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
         referDesc: "Invita amigos y gana monedas con reglas de recompensa sostenibles.",
@@ -1005,7 +1144,7 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Completion Verified • Single-Tap Lock", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Guarda tu enlace web o de app abajo para abrirlo y compartirlo fácilmente.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1037,12 +1176,12 @@
         checkInDesc: "Réclamez <strong>+10 Coins/jour</strong> pendant <strong>7 jours maximum</strong>. Jours réclamés :",
         claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
         sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Repeatable)", surveysBadge: "Complete to Earn",
-        surveysDesc: "Répondez aux deux questions pour terminer le sondage. Réutilisable à tout moment !",
-        tasksTitle: "⚡ Micro Tasks (Repeatable)", tasksBadge: "Complete to Earn",
-        tasksDesc: "Effectuez la tâche et confirmez pour gagner des coins. Réutilisable à tout moment !",
-        gamesTitle: "🎮 Gamezop Micro Games (Repeatable)", gamesBadge: "Play & Complete",
-        gamesDesc: "Lancez le jeu, terminez le minuteur et réclamez. Réutilisable à tout moment !",
+        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
+        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
+        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
+        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
+        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
+        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
         startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
         referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
         referDesc: "Invitez des amis et gagnez des coins avec des règles durables.",
@@ -1065,7 +1204,7 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Completion Verified • Single-Tap Lock", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Enregistrez votre lien web ou d'application ci-dessous pour le partager facilement.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1080,6 +1219,18 @@
     function isAdminUser(user) {
       if (!user || !user.email) return false;
       return user.email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+    }
+
+    function sanitizeExternalUrl(rawUrl) {
+      try {
+        const parsed = new URL(String(rawUrl || "").trim());
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+        return "";
+      } catch {
+        return "";
+      }
     }
 
     const ActivityRunner = {
@@ -1100,21 +1251,21 @@
         this.close();
       },
       openSurvey(id) {
-        const item = MICRO_SURVEYS.find(x => x.id === id);
+        const item = SURVEY_POOL.find(x => x.id === id);
         if (!item) return;
         this.clearTimer();
         this.session = { kind: "survey", item, ans1: null, ans2: null };
         this.renderModal();
       },
       openTask(id) {
-        const item = MICRO_TASKS.find(x => x.id === id);
+        const item = TASK_POOL.find(x => x.id === id);
         if (!item) return;
         this.clearTimer();
         this.session = { kind: "task", item, checked: false };
         this.renderModal();
       },
       openGame(id) {
-        const item = GAMEZOP_GAMES.find(x => x.id === id);
+        const item = GAME_POOL.find(x => x.id === id);
         if (!item) return;
         this.clearTimer();
         this.session = { kind: "game", item, launched: false, remainingSec: item.secondsRequired || 8 };
@@ -1122,7 +1273,9 @@
       },
       launchGameExternal() {
         if (!this.session || this.session.kind !== "game") return;
-        window.open(this.session.item.url, "_blank", "noopener,noreferrer");
+        const safeUrl = sanitizeExternalUrl(this.session.item.url);
+        if (!safeUrl) return showToast("Invalid game URL", true);
+        window.open(safeUrl, "_blank", "noopener,noreferrer");
         if (!this.session.launched) {
           this.session.launched = true;
           this.renderModal();
@@ -1165,15 +1318,17 @@
           if (s.remainingSec > 0) return showToast(`Keep playing for ${s.remainingSec}s more to complete`, true);
         }
         if (btnEl) btnEl.disabled = true;
-        const uniqueRunRef = `RUN_${s.item.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const completedId = s.item.id;
+        const uniqueRunRef = `RUN_${completedId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const res = await MoneyGoEngine.creditCoins(`${s.item.title} (Completed)`, s.item.coins, uniqueRunRef);
         if (!res.ok) {
           showToast(res.error, true);
           if (btnEl) btnEl.disabled = false;
           return;
         }
+        ActivityRotator.onItemCompleted(completedId);
         this.close();
-        showToast(`Completed! +${s.item.coins} Coins added (Total: ${res.total})`);
+        showToast(`Completed! +${s.item.coins} Coins added • New items rotated!`);
         renderApp();
       },
       clearTimer() {
@@ -1328,7 +1483,21 @@
 
     const SecurityShield = {
       activeLocks: new Set(),
+      lastActionAt: 0,
+      isSuspiciousAutomation() {
+        if (navigator.webdriver) return true;
+        return false;
+      },
       async runOnce(lockKey, fn) {
+        if (this.isSuspiciousAutomation()) {
+          return { ok: false, error: "Automated browser detected. Action blocked." };
+        }
+        const now = Date.now();
+        if (now - this.lastActionAt < 350) {
+          return { ok: false, error: "Too many rapid requests. Slow down slightly." };
+        }
+        this.lastActionAt = now;
+
         if (this.activeLocks.has(lockKey)) {
           return { ok: false, error: "Already processing this action. Please wait..." };
         }
@@ -1375,7 +1544,7 @@
           ...saved,
           supabaseUrl: (saved.supabaseUrl || DEFAULT_SUPABASE_URL || "").trim(),
           supabaseAnonKey: (saved.supabaseAnonKey || DEFAULT_SUPABASE_ANON_KEY || "").trim(),
-          appShareUrl: (saved.appShareUrl || DEFAULT_APP_SHARE_URL || "").trim()
+          appShareUrl: sanitizeExternalUrl(saved.appShareUrl || DEFAULT_APP_SHARE_URL || "") || DEFAULT_APP_SHARE_URL
         };
       },
       saveConfig(cfg) {
@@ -1911,14 +2080,15 @@
 
     function getAppDownloadOrShareLink() {
       const cfg = BackendBridge.getConfig();
-      if (cfg.appShareUrl && cfg.appShareUrl.trim()) return cfg.appShareUrl.trim();
+      const safeCfgLink = sanitizeExternalUrl(cfg.appShareUrl);
+      if (safeCfgLink) return safeCfgLink;
       if (window.location && /^https?:\/\//i.test(window.location.href)) return window.location.href;
-      return "";
+      return DEFAULT_APP_SHARE_URL;
     }
 
     async function shareAppLink() {
       const link = getAppDownloadOrShareLink();
-      if (!link) return showToast("Save App Download / Share Link in Profile first", true);
+      if (!link) return showToast("App link not available", true);
       const msg = `MoneyGo App Download / Open Link: ${link}`;
       if (navigator.share) {
         try {
@@ -1933,7 +2103,7 @@
 
     function openAppDownloadLink() {
       const link = getAppDownloadOrShareLink();
-      if (!link) return showToast("Add App Download / Share Link in Profile first", true);
+      if (!link) return showToast("App link not available", true);
       window.open(link, "_blank", "noopener,noreferrer");
     }
 
@@ -1964,7 +2134,8 @@
     function openOfferwall(provider) {
       const user = MoneyGoEngine.getSessionUser();
       if (!user) return showToast("Login required", true);
-      const url = BackendBridge.buildOfferwallUrl(provider, user);
+      const url = sanitizeExternalUrl(BackendBridge.buildOfferwallUrl(provider, user));
+      if (!url) return showToast("Invalid offerwall URL", true);
       window.open(url, "_blank", "noopener,noreferrer");
       showToast("Offerwall opened. Credits sync via S2S Postback.");
     }
@@ -2007,6 +2178,8 @@
 
     function handleSaveBridge(e) {
       e.preventDefault();
+      const user = MoneyGoEngine.getSessionUser();
+      if (!isAdminUser(user)) return showToast("Admin access only", true);
       BackendBridge.saveConfig({
         supabaseUrl: document.getElementById("sbUrl").value.trim(),
         supabaseAnonKey: document.getElementById("sbKey").value.trim(),
@@ -2110,7 +2283,11 @@
       const checkInMaxed = daysClaimed >= 7;
       const quoteText = getHourlyQuote(MoneyGoEngine.quoteOffset);
 
-      const surveysHtml = MICRO_SURVEYS.map(s => `
+      const activeSurveys = ActivityRotator.getActiveSurveys();
+      const activeTasks = ActivityRotator.getActiveTasks();
+      const activeGames = ActivityRotator.getActiveGames();
+
+      const surveysHtml = activeSurveys.map(s => `
         <div class="task-item">
           <div>
             <div style="font-weight:700;font-size:13px;">${s.title}</div>
@@ -2120,7 +2297,7 @@
         </div>
       `).join("");
 
-      const tasksHtml = MICRO_TASKS.map(tk => `
+      const tasksHtml = activeTasks.map(tk => `
         <div class="task-item">
           <div>
             <div style="font-weight:700;font-size:13px;">${tk.title}</div>
@@ -2130,7 +2307,7 @@
         </div>
       `).join("");
 
-      const gamesHtml = GAMEZOP_GAMES.map(gm => `
+      const gamesHtml = activeGames.map(gm => `
         <div class="task-item">
           <div>
             <div style="font-weight:700;font-size:13px;">${gm.title}</div>
@@ -2426,6 +2603,8 @@
     function renderProfileTab(root, user) {
       const cfg = BackendBridge.getConfig();
       const activeLink = getAppDownloadOrShareLink();
+      const adminOnly = isAdminUser(user);
+
       const sqlSchema = `create table if not exists public.wallets (
   user_id text primary key,
   email text,
@@ -2452,6 +2631,41 @@ create table if not exists public.payout_requests (
   status text default 'pending',
   created_at timestamptz default now()
 );`;
+
+      const adminSettingsCard = adminOnly ? `
+        <div class="card">
+          <div class="card-title">${t("bridgeTitle")}</div>
+          <form onsubmit="handleSaveBridge(event)">
+            <div class="input-group">
+              <label>${t("appShareInputLabel")}</label>
+              <input class="input" id="appShareUrl" type="url" value="${cfg.appShareUrl || ""}" placeholder="https://adheebksr1.github.io/MoneyGo/" />
+            </div>
+            <div class="input-group">
+              <label>Supabase Project URL</label>
+              <input class="input" id="sbUrl" type="url" value="${cfg.supabaseUrl || ""}" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div class="input-group">
+              <label>Supabase Anon / Publishable Key</label>
+              <input class="input" id="sbKey" type="text" value="${cfg.supabaseAnonKey || ""}" placeholder="sb_publishable_... or eyJ..." />
+            </div>
+            <div class="input-group">
+              <label>Offerwall App ID (CPX / BitLabs)</label>
+              <input class="input" id="owAppId" type="text" value="${cfg.offerwallAppId || ""}" placeholder="Your App ID" />
+            </div>
+            <button class="btn btn-primary" type="submit">${t("saveSettingsBtn")}</button>
+          </form>
+
+          <div style="margin-top:14px;">
+            <div class="muted"><strong>${t("postbackLabel")}</strong></div>
+            <div class="code-box">${BackendBridge.getPostbackTemplate()}</div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="muted"><strong>${t("schemaLabel")}</strong></div>
+            <div class="code-box">${sqlSchema}</div>
+          </div>
+        </div>
+      ` : "";
 
       root.innerHTML = `
         <div class="card">
@@ -2480,38 +2694,7 @@ create table if not exists public.payout_requests (
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">${t("bridgeTitle")}</div>
-          <form onsubmit="handleSaveBridge(event)">
-            <div class="input-group">
-              <label>${t("appShareInputLabel")}</label>
-              <input class="input" id="appShareUrl" type="url" value="${cfg.appShareUrl || ""}" placeholder="https://your-app-link.app" />
-            </div>
-            <div class="input-group">
-              <label>Supabase Project URL</label>
-              <input class="input" id="sbUrl" type="url" value="${cfg.supabaseUrl || ""}" placeholder="https://xxxx.supabase.co" />
-            </div>
-            <div class="input-group">
-              <label>Supabase Anon Key</label>
-              <input class="input" id="sbKey" type="text" value="${cfg.supabaseAnonKey || ""}" placeholder="eyJ..." />
-            </div>
-            <div class="input-group">
-              <label>Offerwall App ID (CPX / BitLabs)</label>
-              <input class="input" id="owAppId" type="text" value="${cfg.offerwallAppId || ""}" placeholder="Your App ID" />
-            </div>
-            <button class="btn btn-primary" type="submit">${t("saveSettingsBtn")}</button>
-          </form>
-
-          <div style="margin-top:14px;">
-            <div class="muted"><strong>${t("postbackLabel")}</strong></div>
-            <div class="code-box">${BackendBridge.getPostbackTemplate()}</div>
-          </div>
-
-          <div style="margin-top:12px;">
-            <div class="muted"><strong>${t("schemaLabel")}</strong></div>
-            <div class="code-box">${sqlSchema}</div>
-          </div>
-        </div>
+        ${adminSettingsCard}
       `;
     }
 
