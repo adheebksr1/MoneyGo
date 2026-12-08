@@ -600,6 +600,7 @@
 
   <script>
     const ADMIN_EMAIL = "adheeb064@gmail.com";
+    const SUPPORT_EMAIL = "moneygo.support.help@gmail.com";
 
     // Optional: Paste your Supabase Project URL and Publishable/Anon Key below so every visitor automatically uses them
     const DEFAULT_SUPABASE_URL = "https://tdmfhzmwksedrpdqwixv.supabase.co";
@@ -622,7 +623,6 @@
       "Don't stop at obstacles — learn, adapt, and keep going."
     ];
 
-    // Large pools so surveys, tasks, and games rotate every time or after completion
     const SURVEY_POOL = [
       {
         id: "surv_1",
@@ -2732,6 +2732,21 @@
       const activeLink = getAppDownloadOrShareLink();
       const adminOnly = isAdminUser(user);
 
+      const supportCardHtml = `
+        <div class="card">
+          <div class="card-title">🛟 Help & Support</div>
+          <p class="muted" style="margin-bottom:10px;">
+            പേഔട്ട്, റെഫറൽ, അക്കൗണ്ട് അല്ലെങ്കിൽ മറ്റ് സംശയങ്ങൾക്ക് സഹായം ആവശ്യമുണ്ടെങ്കിൽ ഇമെയിൽ വഴി ബന്ധപ്പെടാം.
+          </p>
+          <p class="muted" style="margin-bottom:10px;">
+            Support Email: <strong>${SUPPORT_EMAIL}</strong>
+          </p>
+          <a class="btn btn-primary" style="text-align:center;text-decoration:none;display:inline-block;" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`MoneyGo Support — ${user.uid}`)}">
+            ✉️ Email Support
+          </a>
+        </div>
+      `;
+
       const sqlSchema = `create table if not exists public.wallets (
   user_id text primary key,
   email text,
@@ -2811,6 +2826,8 @@ create table if not exists public.payout_requests (
           </div>
           <button class="btn btn-secondary" style="margin-top:8px;" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button>
         </div>
+
+        ${supportCardHtml}
 
         <div class="card">
           <div class="card-title">${t("appLinkTitle")}</div>
