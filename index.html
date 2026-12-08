@@ -273,16 +273,28 @@
     }
 
     .terms-scroll {
-      max-height: 290px;
+      max-height: 330px;
       overflow-y: auto;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       font-size: 12.5px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: #e2e8f0;
       margin-bottom: 14px;
+    }
+
+    .terms-scroll h3 {
+      color: var(--accent);
+      font-size: 14px;
+      margin: 14px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .terms-scroll h3:first-child {
+      margin-top: 0;
     }
 
     .terms-scroll h4 {
@@ -291,8 +303,8 @@
       margin: 10px 0 4px;
     }
 
-    .terms-scroll h4:first-child {
-      margin-top: 0;
+    .terms-scroll p {
+      margin-bottom: 7px;
     }
 
     .task-item {
@@ -833,24 +845,63 @@
       }
     };
 
-    const TERMS_HTML = `
-      <h4>1. Eligibility & Account Rules</h4>
-      <p>By logging in or signing up on MoneyGo, you agree to provide accurate details and maintain only one genuine account. Automated bots, scripts, VPN/proxy abuse, or multiple fake accounts are strictly prohibited.</p>
+    const TERMS_AND_PRIVACY_HTML = `
+      <h3>📜 TERMS AND CONDITIONS — MONEYGO</h3>
 
-      <h4>2. Coins & Reward Conversion</h4>
-      <p>Virtual coins earned inside MoneyGo have no cash value until redeemed under platform rules. Standard conversion rate is <strong>100 Coins = ₹1.00</strong>, subject to platform policy updates.</p>
+      <h4>1. Acceptance of Terms & Eligibility</h4>
+      <p>By creating an account, logging in, browsing, or participating in any activity on MoneyGo ("Platform", "we", "our", or "us"), you ("User" or "you") confirm that you have read, understood, and agreed to be legally bound by these Terms and Conditions and our Privacy Policy.</p>
+      <p>You must be legally capable of entering into a binding agreement under applicable laws and must provide accurate, truthful registration information. Each individual is permitted to operate only one genuine account unless explicitly authorized in writing.</p>
 
-      <h4>3. Daily Limits & Task Completion</h4>
-      <p>Daily Check-In is limited to a maximum of <strong>7 days</strong> (+10 Coins/day), and Daily Ads are limited to <strong>3 ads per day</strong> (+10 Coins/ad). Surveys, tasks, and games require genuine completion to earn coins and rotate dynamically so you always get fresh activities.</p>
+      <h4>2. Virtual Coins, Conversion Rate & Reward Structure</h4>
+      <p>Coins earned inside MoneyGo are promotional/virtual reward points maintained for engagement on the Platform. Virtual coins do not constitute legal tender, bank deposits, electronic money, or guaranteed currency prior to an approved redemption request.</p>
+      <p>Under current Platform rules, the reference conversion rate is <strong>100 Coins = ₹1.00</strong>. Reward values, bonus amounts, activity availability, and conversion rates may be adjusted periodically to maintain fairness and long-term sustainability.</p>
 
-      <h4>4. Referrals & Anti-Fraud</h4>
-      <p>Referral bonuses apply only to valid new signups. Self-referral or creating accounts on the same device to farm bonuses is prohibited and may lead to coin reversal or account restriction.</p>
+      <h4>3. Daily Limits, Check-Ins, Surveys, Tasks, Games & Referrals</h4>
+      <p><strong>Daily Check-In:</strong> Eligible for up to a maximum of <strong>7 days</strong> (+10 Coins per valid daily claim, subject to once-per-day rules).</p>
+      <p><strong>Daily Advertisements:</strong> Limited to a maximum of <strong>3 advertisements per day</strong> (+10 Coins per completed ad, up to +30 Coins per day).</p>
+      <p><strong>Micro Surveys, Micro Tasks & Gamezop Micro Games:</strong> Rewards are granted only upon genuine completion of required questions, actions, or session timers. Activities rotate dynamically by time and completion so users receive fresh sets.</p>
+      <p><strong>Referrals:</strong> Signup bonus (+200 Coins), referral bonus (+100 Coins when signing up with a valid referral code), and inviter bonus (+150 Coins per valid referred user) apply strictly to authentic new users. Self-referral, fake accounts, or multiple accounts on the same device/network are strictly prohibited.</p>
 
-      <h4>5. Payouts & 24-Hour Processing</h4>
-      <p>Minimum withdrawal threshold is <strong>5,000 Coins (₹50.00)</strong>. Payout requests are reviewed for activity integrity and typically credit within <strong>24 hours</strong> after approval. Incorrect UPI IDs or destination details entered by the user are the user's responsibility.</p>
+      <h4>4. Payouts, Minimum Threshold & 24-Hour Processing</h4>
+      <p>The minimum payout threshold is <strong>5,000 Coins (₹50.00)</strong>. Users must provide accurate payment details such as a valid UPI ID, mobile number, gift voucher email, or supported payment destination.</p>
+      <p>Payout requests undergo automated and manual integrity checks to prevent fraud, bot abuse, or duplicate claims. Once approved, payouts typically credit within <strong>24 hours</strong>, though third-party payment rails, bank maintenance, or verification checks may occasionally cause delays.</p>
+      <p>If a payout request is rejected after review, the redeemed coins are refunded back to the user's coin balance/ledger in accordance with Platform rules. Users are solely responsible for typos or incorrect UPI/destination details entered at submission.</p>
 
-      <h4>6. Changes & Termination</h4>
-      <p>MoneyGo reserves the right to update reward rates, limits, or terms to keep the platform fair and sustainable, and to pause rewards if suspicious or fraudulent activity is detected.</p>
+      <h4>5. Prohibited Conduct, Anti-Bot, Anti-Hijacking & Anti-Cloning Rules</h4>
+      <p>You agree not to use automated bots, scripts, emulators, headless browsers, macros, click-farms, VPNs/proxies for location spoofing, packet/request tampering, or unauthorized scraping/cloning of Platform code, assets, or endpoints.</p>
+      <p>Any attempt to manipulate coin balances, replay transaction references, hijack sessions, or exploit system vulnerabilities may result in immediate coin reversal, suspension or termination of the account, and forfeiture of pending rewards or payouts.</p>
+
+      <h4>6. Third-Party Services, Offerwalls & Links</h4>
+      <p>MoneyGo may link to or integrate third-party offerwalls, survey providers, games (such as Gamezop), advertising networks, and external payment channels. We do not control the availability, content, or policies of third-party services and are not liable for issues originating on external platforms.</p>
+
+      <h4>7. Disclaimer of Warranties & Limitation of Liability</h4>
+      <p>The Platform is provided on an "as is" and "as available" basis without warranties of uninterrupted availability or error-free operation. To the maximum extent permitted by law, MoneyGo shall not be liable for indirect, incidental, special, or consequential damages, data loss on client devices, or delays beyond reasonable control.</p>
+
+      <h4>8. Modifications & Governing Law</h4>
+      <p>We may update these Terms and Conditions from time to time. Continued use of MoneyGo after updates take effect constitutes acceptance of the revised terms. These terms are governed by applicable laws of India, with jurisdiction in relevant courts where applicable.</p>
+
+      <h3>🔒 PRIVACY POLICY — MONEYGO</h3>
+
+      <h4>1. Information We Collect</h4>
+      <p><strong>Account & Profile Data:</strong> Name, email address, hashed password credentials, referral code, referral relationships, and acceptance timestamp for Terms & Privacy.</p>
+      <p><strong>Activity, Wallet & Transaction Data:</strong> Coin balance, ledger entries, transaction references, daily check-in and ad counts, completed surveys/tasks/games, and payout request records (including payout method and destination details you submit).</p>
+      <p><strong>Technical, Device & Security Data:</strong> Browser/app metadata, language preference, device fingerprint hash, anti-bot/integrity verification signals, and timestamps used to prevent duplicate rewards, fraud, and unauthorized access.</p>
+
+      <h4>2. How We Use Collected Information</h4>
+      <p>We use your information to create and manage your account, credit earned coins accurately, rotate activities, process and review payout requests, enforce daily and referral limits, protect against bots/fraud/hijacking, troubleshoot errors, and comply with legal obligations.</p>
+
+      <h4>3. Local Storage, Backend Sync & Security Measures</h4>
+      <p>MoneyGo may store session preferences, rotation state, and cached app data locally in your browser/device storage while syncing wallet, ledger, and payout records with backend services such as Supabase.</p>
+      <p>We apply security safeguards including password hashing, ledger integrity seals, rate/lock controls, and Row Level Security / server-side validation where enabled. However, no internet transmission or storage system can be guaranteed 100% immune to all risks, so you should keep your login credentials confidential.</p>
+
+      <h4>4. Sharing of Information & Third Parties</h4>
+      <p>We do not sell your personal information as a data broker. Information may be shared strictly as needed with infrastructure/backend providers (such as hosting and database services), offerwall/ad/game partners for reward attribution and fraud prevention, payment processing channels to fulfill requested payouts, or authorities when required by law.</p>
+
+      <h4>5. Data Retention & User Rights / Deletion</h4>
+      <p>We retain account, ledger, and payout records for as long as needed to operate the Platform, resolve disputes, maintain audit/anti-fraud logs, and meet legal or accounting requirements. You may request account updates or deletion by contacting Platform support, subject to necessary anti-fraud and transaction record retention rules.</p>
+
+      <h4>6. Children's Privacy & Policy Updates</h4>
+      <p>MoneyGo is not intended for unauthorized use by children where minimum digital consent age rules apply without parental/guardian oversight. We may revise this Privacy Policy periodically and reflect updates within the Platform.</p>
     `;
 
     const TRANSLATIONS = {
@@ -864,7 +915,7 @@
         fullName: "Full Name", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrefix: "I have read and agree to the",
-        termsLinkLabel: "Terms and Conditions",
+        termsLinkLabel: "Terms & Conditions and Privacy Policy",
         agreeSuffix: "of MoneyGo.",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
@@ -924,7 +975,7 @@
         fullName: "Full Name", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrefix: "ഞാൻ MoneyGo-യുടെ",
-        termsLinkLabel: "Terms and Conditions",
+        termsLinkLabel: "Terms & Conditions and Privacy Policy",
         agreeSuffix: "വായിച്ചു മനസ്സിലാക്കുകയും അംഗീകരിക്കുകയും ചെയ്യുന്നു.",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
@@ -984,7 +1035,7 @@
         fullName: "Full Name", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrefix: "I have read and agree to the",
-        termsLinkLabel: "Terms and Conditions",
+        termsLinkLabel: "Terms & Conditions and Privacy Policy",
         agreeSuffix: "of MoneyGo.",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
@@ -1044,7 +1095,7 @@
         fullName: "Full Name", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrefix: "I have read and agree to the",
-        termsLinkLabel: "Terms and Conditions",
+        termsLinkLabel: "Terms & Conditions and Privacy Policy",
         agreeSuffix: "of MoneyGo.",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
@@ -1104,7 +1155,7 @@
         fullName: "Full Name", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrefix: "I have read and agree to the",
-        termsLinkLabel: "Terms and Conditions",
+        termsLinkLabel: "Terms & Conditions and Privacy Policy",
         agreeSuffix: "of MoneyGo.",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
@@ -1164,7 +1215,7 @@
         fullName: "Full Name", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrefix: "I have read and agree to the",
-        termsLinkLabel: "Terms and Conditions",
+        termsLinkLabel: "Terms & Conditions and Privacy Policy",
         agreeSuffix: "of MoneyGo.",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
@@ -1353,10 +1404,10 @@
         if (s.kind === "terms") {
           card.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div class="card-title" style="margin:0;">📜 Terms and Conditions</div>
+              <div class="card-title" style="margin:0;">📜 Terms & Privacy Policy</div>
               <span class="badge">MoneyGo</span>
             </div>
-            <div class="terms-scroll">${TERMS_HTML}</div>
+            <div class="terms-scroll">${TERMS_AND_PRIVACY_HTML}</div>
             <div style="display:grid;grid-template-columns:${s.acceptCheckboxId ? "1fr 1fr" : "1fr"};gap:8px;">
               ${s.acceptCheckboxId
                 ? `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Close</button>
@@ -1556,6 +1607,31 @@
         const cfg = this.getConfig();
         return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
       },
+      async callCreditRewardEdgeFunction(payload) {
+        if (!this.isSupabaseReady()) {
+          return { ok: true, skipped: true };
+        }
+        const cfg = this.getConfig();
+        const fnUrl = cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/credit-reward";
+        try {
+          const resp = await fetch(fnUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": cfg.supabaseAnonKey,
+              "Authorization": "Bearer " + cfg.supabaseAnonKey
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok || !data || !data.ok) {
+            return { ok: false, error: (data && data.error) || `Edge Function error (${resp.status})` };
+          }
+          return { ok: true, data };
+        } catch {
+          return { ok: false, error: "Network error reaching credit-reward Edge Function." };
+        }
+      },
       async syncWalletToSupabase(user) {
         if (!this.isSupabaseReady()) return false;
         const cfg = this.getConfig();
@@ -1726,7 +1802,7 @@
       },
       async signUp(name, email, password, refCode, agreedTerms) {
         if (!agreedTerms) {
-          return { ok: false, error: "Please tick Terms and Conditions to sign up." };
+          return { ok: false, error: "Please tick Terms & Conditions and Privacy Policy to sign up." };
         }
         return SecurityShield.runOnce("auth_signup", async () => {
           const cleanEmail = email.trim().toLowerCase();
@@ -1831,7 +1907,7 @@
       },
       async login(email, password, agreedTerms) {
         if (!agreedTerms) {
-          return { ok: false, error: "Please tick Terms and Conditions to log in." };
+          return { ok: false, error: "Please tick Terms & Conditions and Privacy Policy to log in." };
         }
         return SecurityShield.runOnce("auth_login", async () => {
           const cleanEmail = email.trim().toLowerCase();
@@ -1908,6 +1984,19 @@
         if (user.ledger.some(item => item.txRef === ref)) return { ok: false, error: "Duplicate transaction blocked." };
         const amt = Number(coins);
         if (!Number.isFinite(amt) || amt <= 0 || amt > 5000) return { ok: false, error: "Invalid coin amount." };
+
+        const edgeRes = await BackendBridge.callCreditRewardEdgeFunction({
+          user_id: user.uid,
+          email: user.email,
+          coins: amt,
+          reason: title,
+          tx_ref: ref,
+          device_fp: user.deviceFp || ""
+        });
+        if (!edgeRes.ok) {
+          return { ok: false, error: edgeRes.error || "Reward validation failed." };
+        }
+
         user.coins += amt;
         const seal = await SecurityShield.sealLedger(user.uid, amt, ref);
         const entry = { txRef: ref, title, coins: amt, type: "credit", seal, time: new Date().toLocaleString() };
@@ -2148,7 +2237,7 @@
       const agreedTerms = Boolean(termsCb && termsCb.checked);
 
       if (!agreedTerms) {
-        return showToast("Please tick Terms and Conditions to continue", true);
+        return showToast("Please tick Terms & Conditions and Privacy Policy to continue", true);
       }
 
       if (MoneyGoEngine.authMode === "signup") {
@@ -2679,7 +2768,7 @@ create table if not exists public.payout_requests (
             <span class="badge">${t("shieldActive")}</span>
           </p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-            <button class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">Terms & Conditions</button>
+            <button class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">Terms & Privacy</button>
             <button class="btn btn-secondary" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button>
           </div>
         </div>
