@@ -204,6 +204,12 @@
       border: 1px solid var(--border);
     }
 
+    .btn-danger-text {
+      background: var(--surface-2);
+      color: #ff4d4d;
+      border: 1px solid var(--border);
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
@@ -841,6 +847,18 @@
       }
     };
 
+    const ABOUT_US_HTML = `
+      <h3>ℹ️ ABOUT MONEYGO</h3>
+      <h4>What is MoneyGo?</h4>
+      <p>MoneyGo is a lightweight task, survey, and micro-gaming rewards web app where users can earn virtual coins through daily check-ins, daily advertisements, rotating micro surveys, micro tasks, mini games, and friend referrals.</p>
+      <h4>Reward & Payout Rules</h4>
+      <p><strong>Conversion Rate:</strong> 100 Coins = ₹1.00 reference value.</p>
+      <p><strong>Minimum Payout:</strong> 5,000 Coins (₹50.00). Payout requests credit within <strong>24 hours</strong> after verification.</p>
+      <p><strong>Daily Limits & Referrals:</strong> Up to 3 daily ads/day (+10 Coins each), up to 7 days of daily check-in (+10 Coins/day), +200 signup coins, +100 referral bonus, and +150 inviter bonus per valid referral.</p>
+      <h4>Support & Contact</h4>
+      <p>For help with payouts, referrals, or account queries, contact <strong>${SUPPORT_EMAIL}</strong>.</p>
+    `;
+
     const TERMS_ONLY_HTML = `
       <h3>📜 TERMS AND CONDITIONS — MONEYGO</h3>
 
@@ -980,7 +998,10 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
+        aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out",
+        deleteAccBtn: "Delete Account",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Save your web or app link below so others can easily open and share it.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1041,7 +1062,10 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
+        aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out",
+        deleteAccBtn: "Delete Account",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "നിങ്ങളുടെ വെബ് ലിങ്ക് / ആപ്പ് ലിങ്ക് താഴെ സേവ് ചെയ്താൽ മറ്റുള്ളവർക്ക് എളുപ്പത്തിൽ ഷെയർ ചെയ്യാനും തുറക്കാനും കഴിയും.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1102,7 +1126,10 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
+        aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out",
+        deleteAccBtn: "Delete Account",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "नीचे अपना ऐप या वेब लिंक सेव करें ताकि दूसरों को आसानी से साझा किया सके।",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1163,7 +1190,10 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
+        aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out",
+        deleteAccBtn: "Delete Account",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "احفظ رابط التطبيق أو الويب أدناه ليسهل فتحه ومشاركته مع الآخرين.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1224,7 +1254,10 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
+        aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out",
+        deleteAccBtn: "Delete Account",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Guarda tu enlace web o de app abajo para abrirlo y compartirlo fácilmente.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1285,7 +1318,10 @@
         ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", logoutBtn: "Log Out",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
+        aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out",
+        deleteAccBtn: "Delete Account",
         appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Enregistrez votre lien web ou d'application ci-dessous pour le partager facilement.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
@@ -1317,6 +1353,11 @@
     const ActivityRunner = {
       session: null,
       timerId: null,
+      openAbout() {
+        this.clearTimer();
+        this.session = { kind: "about" };
+        this.renderModal();
+      },
       openPrivacy(acceptCheckboxId = null) {
         this.clearTimer();
         this.session = { kind: "privacy", acceptCheckboxId };
@@ -1437,6 +1478,18 @@
         if (!backdrop || !card || !this.session) return;
         backdrop.style.display = "flex";
         const s = this.session;
+
+        if (s.kind === "about") {
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div class="card-title" style="margin:0;">ℹ️ About MoneyGo</div>
+              <span class="badge">MoneyGo</span>
+            </div>
+            <div class="terms-scroll">${ABOUT_US_HTML}</div>
+            <button type="button" class="btn btn-primary" onclick="ActivityRunner.close()">Close</button>
+          `;
+          return;
+        }
 
         if (s.kind === "privacy" || s.kind === "terms") {
           const isPriv = s.kind === "privacy";
@@ -1696,6 +1749,23 @@
           return false;
         }
       },
+      async deleteUserFromSupabase(uid) {
+        if (!this.isSupabaseReady() || !uid) return false;
+        const cfg = this.getConfig();
+        try {
+          const endpoint = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/wallets?user_id=eq.${encodeURIComponent(uid)}`;
+          const res = await fetch(endpoint, {
+            method: "DELETE",
+            headers: {
+              "apikey": cfg.supabaseAnonKey,
+              "Authorization": "Bearer " + cfg.supabaseAnonKey
+            }
+          });
+          return res.ok;
+        } catch {
+          return false;
+        }
+      },
       async syncLedgerToSupabase(user, entry) {
         if (!this.isSupabaseReady() || !entry) return false;
         const cfg = this.getConfig();
@@ -1799,7 +1869,7 @@
         }
       },
       saveUsers(users) {
-        if (!Array.isArray(users) || users.length === 0) return;
+        if (!Array.isArray(users)) return;
         localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
       },
       normalizeUser(u) {
@@ -1972,6 +2042,22 @@
         this.termsAccepted = false;
         localStorage.removeItem(STORAGE_KEYS.SESSION);
         renderApp();
+      },
+      async deleteCurrentAccount() {
+        const user = this.getSessionUser();
+        if (!user) return { ok: false, error: "No active account found." };
+        return SecurityShield.runOnce("auth_delete_account", async () => {
+          const remainingUsers = this.getUsers().filter(u => u.uid !== user.uid);
+          this.saveUsers(remainingUsers);
+          await BackendBridge.deleteUserFromSupabase(user.uid);
+          ActivityRunner.close();
+          this.currentTab = "earn";
+          this.remoteWallets = null;
+          this.privacyAccepted = false;
+          this.termsAccepted = false;
+          localStorage.removeItem(STORAGE_KEYS.SESSION);
+          return { ok: true };
+        });
       },
       async watchDailyAd() {
         return SecurityShield.runOnce("earn_daily_ad", async () => {
@@ -2234,6 +2320,19 @@
       const link = getAppDownloadOrShareLink();
       if (!link) return showToast("App link not available", true);
       window.open(link, "_blank", "noopener,noreferrer");
+    }
+
+    async function handleDeleteAccount() {
+      const user = MoneyGoEngine.getSessionUser();
+      if (!user) return;
+      const confirmed = window.confirm(
+        `Delete account (${user.email})?\nAll your local coins, ledger entries, and payout records will be permanently removed.`
+      );
+      if (!confirmed) return;
+      const res = await MoneyGoEngine.deleteCurrentAccount();
+      if (!res.ok) return showToast(res.error || "Could not delete account", true);
+      showToast("Account deleted.");
+      renderApp();
     }
 
     async function handleWatchAd(btnEl) {
@@ -2824,7 +2923,11 @@ create table if not exists public.payout_requests (
             <button class="btn btn-secondary" onclick="ActivityRunner.openPrivacy(null)">🔒 Privacy Policy</button>
             <button class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">📜 Terms & Conditions</button>
           </div>
-          <button class="btn btn-secondary" style="margin-top:8px;" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button>
+          <button class="btn btn-secondary" style="margin-top:8px;" onclick="ActivityRunner.openAbout()">${t("aboutUsBtn")}</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <button class="btn btn-secondary" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button>
+            <button class="btn btn-danger-text" onclick="handleDeleteAccount()">${t("deleteAccBtn")}</button>
+          </div>
         </div>
 
         ${supportCardHtml}
