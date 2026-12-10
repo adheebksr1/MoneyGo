@@ -413,6 +413,17 @@
       margin-top: 8px;
     }
 
+    .ad-slot-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 60px;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -608,6 +619,23 @@
     const ADMIN_EMAIL = "adheeb064@gmail.com";
     const SUPPORT_EMAIL = "moneygo.support.help@gmail.com";
 
+    // Adsterra units provided for MoneyGo
+    const ADSTERRA_SMARTLINK = "https://arwf.org/4/f596092fd73703d7d870e3397c1c94a5";
+    const ADSTERRA_BANNER_300X250 = {
+      key: "1000025adce00a8eaa73bc84ff31a6cf",
+      format: "iframe",
+      height: 250,
+      width: 300,
+      src: "https://bicea.org/22/1000025adce00a8eaa73bc84ff31a6cf"
+    };
+    const ADSTERRA_BANNER_320X50 = {
+      key: "bed6bb53445aa0660d9f1323a7e571fd",
+      format: "iframe",
+      height: 50,
+      width: 320,
+      src: "https://bicea.org/22/bed6bb53445aa0660d9f1323a7e571fd"
+    };
+
     // Optional: Paste your Supabase Project URL and Publishable/Anon Key below so every visitor automatically uses them
     const DEFAULT_SUPABASE_URL = "https://tdmfhzmwksedrpdqwixv.supabase.co";
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_Qpkml_Bfh94cgt3deouA3A_UpWkvXMN";
@@ -689,6 +717,36 @@
         o1: ["Tech & Tips", "Entertainment & Drama", "Sports & News"],
         q2: "Preferred video length?",
         o2: ["Under 1 min", "1–5 mins", "5+ mins"]
+      },
+      {
+        id: "surv_7",
+        title: "Travel & Commute Habits Poll",
+        sub: "Quick survey on daily travel & trips",
+        coins: 35,
+        q1: "How do you usually travel short distances?",
+        o1: ["Bike / Scooter / Car", "Public Bus / Train", "Walking / Cycle"],
+        q2: "What helps most during travel?",
+        o2: ["Music / Podcasts", "Maps & Live Traffic", "Quick Games"]
+      },
+      {
+        id: "surv_8",
+        title: "Food Delivery & Dining Survey",
+        sub: "Share your food ordering preferences",
+        coins: 40,
+        q1: "How often do you order food or dine out?",
+        o1: ["Once a week", "2–3 times a month", "Rarely"],
+        q2: "What influences your choice most?",
+        o2: ["Combo Discounts", "Taste & Ratings", "Delivery Speed"]
+      },
+      {
+        id: "surv_9",
+        title: "Learning & Skill Building Poll",
+        sub: "Quick feedback on online learning",
+        coins: 45,
+        q1: "How do you prefer learning new skills?",
+        o1: ["Short Video Tutorials", "Hands-on Practice", "Quick Guides & Articles"],
+        q2: "Best time to learn something new?",
+        o2: ["Early Morning", "Evening", "Weekends"]
       }
     ];
 
@@ -734,6 +792,27 @@
         sub: "Test language selector & interface layout",
         coins: 25,
         confirmText: "I checked the language switcher and display settings."
+      },
+      {
+        id: "task_7",
+        title: "Daily Check-In Progress Review",
+        sub: "Check your 7-day check-in tracker and confirm",
+        coins: 30,
+        confirmText: "I checked my daily check-in progress and rules."
+      },
+      {
+        id: "task_8",
+        title: "Policy & About Us Review",
+        sub: "Open About Us or Terms & Conditions in Profile",
+        coins: 35,
+        confirmText: "I reviewed the About Us and policy information in Profile."
+      },
+      {
+        id: "task_9",
+        title: "App Share Link Check",
+        sub: "Check the App Download / Share Link card in Profile",
+        coins: 40,
+        confirmText: "I checked the App Download / Share Link section in Profile."
       }
     ];
 
@@ -783,6 +862,30 @@
         title: "Gamezop: Arcade Rush",
         sub: "Launch arcade game, play for 8s, then complete claim",
         coins: 55,
+        url: "https://www.gamezop.com/",
+        secondsRequired: 8
+      },
+      {
+        id: "gz_7",
+        title: "Gamezop: Brick Breaker",
+        sub: "Launch arcade game, play for 8s, then complete claim",
+        coins: 45,
+        url: "https://www.gamezop.com/",
+        secondsRequired: 8
+      },
+      {
+        id: "gz_8",
+        title: "Gamezop: Color Switch",
+        sub: "Launch reflex game, play for 8s, then complete claim",
+        coins: 50,
+        url: "https://www.gamezop.com/",
+        secondsRequired: 8
+      },
+      {
+        id: "gz_9",
+        title: "Gamezop: Tower Builder",
+        sub: "Launch timing game, play for 8s, then complete claim",
+        coins: 40,
         url: "https://www.gamezop.com/",
         secondsRequired: 8
       }
@@ -844,6 +947,26 @@
           ...st,
           manualShift: st.manualShift + 1
         });
+      }
+    };
+
+    const AdsterraLoader = {
+      mountBanner(containerId, bannerSpec) {
+        const host = document.getElementById(containerId);
+        if (!host || !bannerSpec) return;
+        host.innerHTML = "";
+        window.atOptions = {
+          key: bannerSpec.key,
+          format: bannerSpec.format,
+          height: bannerSpec.height,
+          width: bannerSpec.width,
+          params: {}
+        };
+        const sc = document.createElement("script");
+        sc.async = true;
+        sc.setAttribute("data-cfasync", "false");
+        sc.src = bannerSpec.src;
+        host.appendChild(sc);
       }
     };
 
@@ -1486,7 +1609,7 @@
         }
         ActivityRotator.onItemCompleted(completedId);
         this.close();
-        showToast(`Completed! +${s.item.coins} Coins added • New items rotated!`);
+        showToast(`Completed! +${s.item.coins} Coins added • Fresh set loaded!`);
         renderApp();
       },
       clearTimer() {
@@ -1905,8 +2028,8 @@
         if (!u) return null;
         const today = getTodayKey();
         const adObj = u.dailyAds && u.dailyAds.date === today
-          ? { date: today, count: Number(u.dailyAds.count) || 0 }
-          : { date: today, count: 0 };
+          ? { date: today, count: Number(u.dailyAds.count) || 0, pendingAdNo: Number(u.dailyAds.pendingAdNo) || 0 }
+          : { date: today, count: 0, pendingAdNo: 0 };
 
         const ciObj = u.checkIn && typeof u.checkIn === "object"
           ? { daysClaimed: Number(u.checkIn.daysClaimed) || 0, lastDate: u.checkIn.lastDate || null }
@@ -2012,7 +2135,7 @@
             referralCount: 0,
             termsAccepted: true,
             termsAcceptedAt: new Date().toISOString(),
-            dailyAds: { date: getTodayKey(), count: 0 },
+            dailyAds: { date: getTodayKey(), count: 0, pendingAdNo: 0 },
             checkIn: { daysClaimed: 0, lastDate: null },
             deviceFp: fp,
             coins: welcomeCoins,
@@ -2088,17 +2211,33 @@
           return { ok: true };
         });
       },
+      startDailyAdSmartlink() {
+        const user = this.getSessionUser();
+        if (!user) return { ok: false, error: "Please sign in first." };
+        const today = getTodayKey();
+        if (user.dailyAds.date !== today) user.dailyAds = { date: today, count: 0, pendingAdNo: 0 };
+        if (user.dailyAds.count >= 3) return { ok: false, error: "Daily limit reached (3/3 Ads today)." };
+        const nextAdNo = user.dailyAds.count + 1;
+        user.dailyAds.pendingAdNo = nextAdNo;
+        this.updateUser(user);
+        const safeSmartlink = sanitizeExternalUrl(ADSTERRA_SMARTLINK);
+        if (safeSmartlink) {
+          window.open(safeSmartlink, "_blank", "noopener,noreferrer");
+        }
+        return { ok: true, pendingAdNo: nextAdNo };
+      },
       async watchDailyAd() {
         return SecurityShield.runOnce("earn_daily_ad", async () => {
           const user = this.getSessionUser();
           if (!user) return { ok: false, error: "Please sign in first." };
           const today = getTodayKey();
-          if (user.dailyAds.date !== today) user.dailyAds = { date: today, count: 0 };
+          if (user.dailyAds.date !== today) user.dailyAds = { date: today, count: 0, pendingAdNo: 0 };
           if (user.dailyAds.count >= 3) return { ok: false, error: "Daily limit reached (3/3 Ads today)." };
           const adNumber = user.dailyAds.count + 1;
           const txRef = `DAILY_AD_${user.uid}_${today}_${adNumber}`;
           if (user.ledger.some(item => item.txRef === txRef)) return { ok: false, error: "Ad already credited." };
           user.dailyAds.count = adNumber;
+          user.dailyAds.pendingAdNo = 0;
           this.updateUser(user);
           const res = await this._creditInternal(`Daily Ad #${adNumber} (3/day max)`, 10, txRef);
           if (!res.ok) {
@@ -2364,6 +2503,13 @@
       renderApp();
     }
 
+    function handleOpenDailyAd() {
+      const res = MoneyGoEngine.startDailyAdSmartlink();
+      if (!res.ok) return showToast(res.error, true);
+      showToast(`Ad #${res.pendingAdNo} opened! Tap "Claim +10 Coins" after viewing.`);
+      renderApp();
+    }
+
     async function handleWatchAd(btnEl) {
       if (btnEl) btnEl.disabled = true;
       const res = await MoneyGoEngine.watchDailyAd();
@@ -2373,6 +2519,12 @@
         return;
       }
       showToast(`Ad #${res.count}/3 complete! +${res.coins} Coins (Total: ${res.total})`);
+      renderApp();
+    }
+
+    function handleRotateActivities() {
+      ActivityRotator.rotateNow();
+      showToast("New set of Surveys, Tasks & Games loaded!");
       renderApp();
     }
 
@@ -2532,6 +2684,7 @@
       const refCount = Number(user.referralCount) || 0;
       const todayKey = getTodayKey();
       const adsUsed = user.dailyAds && user.dailyAds.date === todayKey ? Number(user.dailyAds.count) || 0 : 0;
+      const pendingAdNo = user.dailyAds && user.dailyAds.date === todayKey ? Number(user.dailyAds.pendingAdNo) || 0 : 0;
       const adsLeft = Math.max(0, 3 - adsUsed);
       const daysClaimed = Number(user.checkIn && user.checkIn.daysClaimed) || 0;
       const alreadyCheckedInToday = Boolean(user.checkIn && user.checkIn.lastDate === todayKey);
@@ -2572,6 +2725,15 @@
         </div>
       `).join("");
 
+      const adActionHtml = adsLeft === 0
+        ? `<button class="btn btn-primary" disabled>${t("dailyLimitReached")}</button>`
+        : (pendingAdNo > 0
+          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+               <button class="btn btn-secondary" onclick="handleOpenDailyAd()">Open Ad #${pendingAdNo} Again</button>
+               <button class="btn btn-primary" onclick="handleWatchAd(this)">Claim +10 Coins</button>
+             </div>`
+          : `<button class="btn btn-primary" onclick="handleOpenDailyAd()">${t("watchAdBtn")} (${adsUsed + 1}/3) ${t("earnAdSuffix")}</button>`);
+
       root.innerHTML = `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2610,15 +2772,16 @@
             <span class="badge">${t("oneAdBadge")}</span>
           </div>
           <p class="muted" style="margin-bottom:10px;">${t("dailyAdsDesc")} <strong>${adsLeft}</strong>.</p>
-          <button class="btn btn-primary" ${adsLeft === 0 ? "disabled" : ""} onclick="handleWatchAd(this)">
-            ${adsLeft > 0 ? `${t("watchAdBtn")} (${adsUsed + 1}/3) ${t("earnAdSuffix")}` : t("dailyLimitReached")}
-          </button>
+          ${adActionHtml}
         </div>
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div class="card-title">${t("surveysTitle")}</div>
-            <span class="badge">${t("surveysBadge")}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge">${t("surveysBadge")}</span>
+              <button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button>
+            </div>
           </div>
           <p class="muted" style="margin-bottom:10px;">${t("surveysDesc")}</p>
           ${surveysHtml}
@@ -2627,7 +2790,10 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div class="card-title">${t("tasksTitle")}</div>
-            <span class="badge badge-info">${t("tasksBadge")}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge badge-info">${t("tasksBadge")}</span>
+              <button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button>
+            </div>
           </div>
           <p class="muted" style="margin-bottom:10px;">${t("tasksDesc")}</p>
           ${tasksHtml}
@@ -2636,11 +2802,16 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div class="card-title">${t("gamesTitle")}</div>
-            <span class="badge">${t("gamesBadge")}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge">${t("gamesBadge")}</span>
+              <button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button>
+            </div>
           </div>
           <p class="muted" style="margin-bottom:10px;">${t("gamesDesc")}</p>
           ${gamesHtml}
         </div>
+
+        <div class="ad-slot-box" id="banner300x250Slot"></div>
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -2699,6 +2870,8 @@
           </div>
         </div>
       `;
+
+      AdsterraLoader.mountBanner("banner300x250Slot", ADSTERRA_BANNER_300X250);
     }
 
     function renderWalletTab(root, user) {
@@ -2959,6 +3132,8 @@ create table if not exists public.payout_requests (
           </div>
         </div>
 
+        <div class="ad-slot-box" id="banner320x50Slot"></div>
+
         ${supportCardHtml}
 
         <div class="card">
@@ -2973,6 +3148,8 @@ create table if not exists public.payout_requests (
 
         ${adminSettingsCard}
       `;
+
+      AdsterraLoader.mountBanner("banner320x50Slot", ADSTERRA_BANNER_320X50);
     }
 
     function renderApp() {
