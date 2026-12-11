@@ -273,6 +273,45 @@
       color: var(--accent);
     }
 
+    .captcha-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .captcha-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .captcha-question {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .verify-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .verify-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .input-group {
       margin-bottom: 12px;
     }
@@ -540,6 +579,19 @@
 
     const CATEGORY_ORDER = ["check_in", "daily_ad", "survey", "task", "game", "referral_bonus", "payout", "other"];
 
+    function generateCaptcha() {
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 8) + 1;
+      window.__captcha = { a, b, answer: a + b };
+    }
+
+    function ensureCaptcha() {
+      if (!window.__captcha || typeof window.__captcha.answer !== "number") {
+        generateCaptcha();
+      }
+      return window.__captcha;
+    }
+
     function detectCategoryKey(item) {
       if (item && item.category && CATEGORY_META[item.category]) return item.category;
       const titleLower = String((item && item.title) || "").toLowerCase();
@@ -750,9 +802,23 @@
 
       if (mode === "signup") {
         const name = (document.getElementById("authName").value || "User").trim();
+        const refInput = (document.getElementById("authRefCode")?.value || "").trim().toUpperCase();
+        const capVal = Number(document.getElementById("captchaInput")?.value);
+        const humanChecked = Boolean(document.getElementById("verifyHumanCheck")?.checked);
+        const cap = ensureCaptcha();
+
+        if (!humanChecked) {
+          return showToast("Please check 'Verify Human' first.", true);
+        }
+        if (!Number.isFinite(capVal) || capVal !== cap.answer) {
+          generateCaptcha();
+          renderApp();
+          return showToast("Incorrect captcha answer. New captcha generated.", true);
+        }
         if (users.some(u => u.email === email)) {
           return showToast("Email already registered. Please log in.", true);
         }
+
         const welcomeEntry = {
           txRef: "TX_" + Date.now() + "_S",
           title: "Signup Bonus",
@@ -760,8 +826,11 @@
           coins: 200,
           time: new Date().toLocaleString()
         };
+        const refCode = "REF_" + Math.random().toString(36).substring(2, 7).toUpperCase();
         const newUser = {
           uid: "MGO_" + Math.random().toString(36).substring(2, 8).toUpperCase(),
+          refCode,
+          referredBy: refInput || null,
           name,
           email,
           pass,
@@ -773,12 +842,15 @@
         upsertUser(newUser);
         localStorage.setItem(STORAGE_KEYS.SESSION, newUser.uid);
         await syncWalletAndLedger(newUser, welcomeEntry, null);
-        showToast("Account created! +200 Coins added.");
+        generateCaptcha();
+        showToast("Human verified! Account created (+200 Coins).");
       } else {
         const found = users.find(u => u.email === email && u.pass === pass);
         if (!found) return showToast("Invalid email or password.", true);
         found.payouts = Array.isArray(found.payouts) ? found.payouts : [];
         found.ledger = Array.isArray(found.ledger) ? found.ledger : [];
+        if (!found.refCode) found.refCode = "REF_" + found.uid.slice(-5);
+        upsertUser(found);
         localStorage.setItem(STORAGE_KEYS.SESSION, found.uid);
         await syncWalletAndLedger(found, null, null);
         showToast("Welcome back!");
@@ -924,9 +996,19 @@
       renderApp();
     }
 
+    function copyReferralCode(code) {
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast(`Referral Code copied: ${code}`);
+    }
+
     function renderAuth(root) {
       const mode = window.__authMode || "login";
       const isSignup = mode === "signup";
+      const cap = ensureCaptcha();
+
       root.innerHTML = `
         <div class="card">
           <div class="hero-pic-wrap">
@@ -944,7 +1026,21 @@
             ${isSignup ? `<div class="input-group"><label>Full Name</label><input class="input" id="authName" type="text" required placeholder="Your name" /></div>` : ""}
             <div class="input-group"><label>Email Address</label><input class="input" id="authEmail" type="email" required placeholder="you@example.com" /></div>
             <div class="input-group"><label>Password</label><input class="input" id="authPassword" type="password" required minlength="4" placeholder="Password" /></div>
-            <button type="submit" class="btn btn-primary">${isSignup ? "Create Account (+200 Coins)" : "Log In"}</button>
+            ${isSignup ? `
+              <div class="input-group"><label>Referral Code (Optional)</label><input class="input" id="authRefCode" type="text" placeholder="e.g. REF_ABC12" /></div>
+              <div class="captcha-box">
+                <div class="captcha-top">
+                  <span class="captcha-question">🤖 Captcha: ${cap.a} + ${cap.b} = ?</span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="generateCaptcha();renderApp();">Refresh</button>
+                </div>
+                <input class="input" id="captchaInput" type="number" required placeholder="Enter answer" />
+                <label class="verify-row">
+                  <input type="checkbox" id="verifyHumanCheck" required />
+                  <span>✅ Verify Human — I confirm I am a real user</span>
+                </label>
+              </div>
+            ` : ""}
+            <button type="submit" class="btn btn-primary">${isSignup ? "Verify & Create Account (+200 Coins)" : "Log In"}</button>
           </form>
         </div>
       `;
@@ -1170,12 +1266,20 @@
     }
 
     function renderProfile(root, user) {
+      const refCode = user.refCode || ("REF_" + (user.uid || "").slice(-5));
       root.innerHTML = `
         <div class="card">
           <div class="card-title">Account Details</div>
           <p class="muted">Name: <strong>${user.name}</strong></p>
           <p class="muted">Email: <strong>${user.email}</strong></p>
           <p class="muted">User ID: <strong>${user.uid}</strong></p>
+          <div class="task-item" style="margin-top:10px;">
+            <div>
+              <div style="font-weight:700;font-size:13px;">🎁 Your Referral Code</div>
+              <div class="muted"><strong>${refCode}</strong></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="copyReferralCode('${refCode}')">Copy</button>
+          </div>
           <button type="button" class="btn btn-secondary" style="margin-top:12px;" onclick="logoutUser()">Log Out</button>
         </div>
       `;
