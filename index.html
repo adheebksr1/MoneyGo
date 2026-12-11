@@ -224,6 +224,60 @@
       flex-shrink: 0;
     }
 
+    .quick-payout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-payout-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .quick-payout-btn.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+    }
+
+    .captcha-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .captcha-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .captcha-challenge {
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--gold);
+      background: #050811;
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      padding: 8px 14px;
+      border-radius: 10px;
+      user-select: none;
+    }
+
     .input-group {
       margin-bottom: 12px;
     }
@@ -752,6 +806,13 @@
 
     const TASK_POOL = [
       {
+        id: "captcha_task_1",
+        isCaptchaTask: true,
+        title: "Captcha Verification Task",
+        sub: "Solve captcha real → Watch ad → Claim coins",
+        coins: 35
+      },
+      {
         id: "task_1",
         title: "Explore App Features",
         sub: "Check Wallet & History tabs and confirm",
@@ -891,6 +952,24 @@
       }
     ];
 
+    const QUICK_PAYOUT_TIERS = [
+      { label: "₹50 (Min)", coins: 5000 },
+      { label: "₹100", coins: 10000 },
+      { label: "₹150", coins: 15000 },
+      { label: "₹200", coins: 20000 },
+      { label: "₹500", coins: 50000 },
+      { label: "₹1,000", coins: 100000 }
+    ];
+
+    function generateCaptchaCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
     const ActivityRotator = {
       slotDurationMs: 1000 * 60 * 30,
       getState() {
@@ -920,6 +999,10 @@
         const result = [];
         for (let i = 0; i < Math.min(count, pool.length); i++) {
           result.push(pool[(start + i) % pool.length]);
+        }
+        if (categoryKey === "task" && !result.some(item => item.isCaptchaTask)) {
+          const captchaItem = pool.find(item => item.isCaptchaTask);
+          if (captchaItem) result[result.length - 1] = captchaItem;
         }
         return result;
       },
@@ -1061,7 +1144,7 @@
       <h3>🔒 PRIVACY POLICY — MONEYGO</h3>
 
       <h4>1. Information We Collect</h4>
-      <p><strong>Account & Profile Information:</strong> When you register or log in, we collect your name, email address, securely hashed password, unique user ID, referral code, referral relationships, and timestamps recording your acceptance of this Privacy Policy and our Terms & Conditions.</p>
+      <p><strong>Account & Profile Information:</strong> When you register or log in, we collect your name, mobile number, email address, securely hashed password, unique user ID, referral code, referral relationships, and timestamps recording your acceptance of this Privacy Policy and our Terms & Conditions.</p>
       <p><strong>Wallet, Activity & Payout Records:</strong> We maintain records of your virtual coin balance, transaction ledger entries, SHA-256 integrity seals, transaction references, daily check-in and advertisement counters, completed surveys/tasks/games, and payout requests (including selected payout method and destination details).</p>
 
       <h4>2. Technical, Device & Security Information</h4>
@@ -1106,7 +1189,7 @@
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
         signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", email: "Email Address", password: "Password",
+        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
         agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
@@ -1171,7 +1254,7 @@
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
         signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", email: "Email Address", password: "Password",
+        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "MoneyGo-യുടെ Privacy Policy ഞാൻ അംഗീകരിക്കുന്നു.",
         agreeTermsLabel: "MoneyGo-യുടെ Terms & Conditions ഞാൻ അംഗീകരിക്കുന്നു.",
@@ -1236,7 +1319,7 @@
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
         signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", email: "Email Address", password: "Password",
+        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
         agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
@@ -1301,7 +1384,7 @@
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
         signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", email: "Email Address", password: "Password",
+        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
         agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
@@ -1366,7 +1449,7 @@
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
         signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", email: "Email Address", password: "Password",
+        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
         agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
@@ -1431,7 +1514,7 @@
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
         signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
         signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", email: "Email Address", password: "Password",
+        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
         agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
@@ -1548,7 +1631,52 @@
         const item = TASK_POOL.find(x => x.id === id);
         if (!item) return;
         this.clearTimer();
+        if (item.isCaptchaTask) {
+          this.session = {
+            kind: "captcha_task",
+            item,
+            captchaCode: generateCaptchaCode(),
+            inputVal: "",
+            captchaSolved: false,
+            adOpened: false
+          };
+          this.renderModal();
+          return;
+        }
         this.session = { kind: "task", item, checked: false };
+        this.renderModal();
+      },
+      refreshTaskCaptcha() {
+        if (!this.session || this.session.kind !== "captcha_task") return;
+        this.session.captchaCode = generateCaptchaCode();
+        this.session.inputVal = "";
+        this.session.captchaSolved = false;
+        this.session.adOpened = false;
+        this.renderModal();
+      },
+      verifyTaskCaptcha() {
+        if (!this.session || this.session.kind !== "captcha_task") return;
+        const inp = document.getElementById("taskCaptchaInput");
+        const typed = (inp ? inp.value : this.session.inputVal || "").trim().toUpperCase();
+        this.session.inputVal = typed;
+        if (!typed || typed !== this.session.captchaCode) {
+          return showToast("Incorrect captcha code. Try again!", true);
+        }
+        this.session.captchaSolved = true;
+        showToast("Captcha verified! Now watch the ad to unlock Claim Coins.");
+        this.renderModal();
+      },
+      openCaptchaTaskAd() {
+        if (!this.session || this.session.kind !== "captcha_task") return;
+        if (!this.session.captchaSolved) {
+          return showToast("Complete the captcha first!", true);
+        }
+        const safeSmartlink = sanitizeExternalUrl(ADSTERRA_SMARTLINK);
+        if (safeSmartlink) {
+          window.open(safeSmartlink, "_blank", "noopener,noreferrer");
+        }
+        this.session.adOpened = true;
+        showToast("Ad opened! Now tap Claim Coins.");
         this.renderModal();
       },
       openGame(id) {
@@ -1600,6 +1728,10 @@
         if (s.kind === "task" && !s.checked) {
           return showToast("Tick the confirmation box after completing the task", true);
         }
+        if (s.kind === "captcha_task") {
+          if (!s.captchaSolved) return showToast("Complete the captcha verification first", true);
+          if (!s.adOpened) return showToast("Watch the ad after captcha before claiming coins", true);
+        }
         if (s.kind === "game") {
           if (!s.launched) return showToast("Launch the game first to start playing", true);
           if (s.remainingSec > 0) return showToast(`Keep playing for ${s.remainingSec}s more to complete`, true);
@@ -1607,7 +1739,10 @@
         if (btnEl) btnEl.disabled = true;
         const completedId = s.item.id;
         const uniqueRunRef = `RUN_${completedId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const res = await MoneyGoEngine.creditCoins(`${s.item.title} (Completed)`, s.item.coins, uniqueRunRef);
+        const titleLabel = s.kind === "captcha_task"
+          ? `${s.item.title} (Captcha + Ad Verified)`
+          : `${s.item.title} (Completed)`;
+        const res = await MoneyGoEngine.creditCoins(titleLabel, s.item.coins, uniqueRunRef);
         if (!res.ok) {
           showToast(res.error, true);
           if (btnEl) btnEl.disabled = false;
@@ -1662,6 +1797,40 @@
                 ? `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Close</button>
                    <button type="button" class="btn btn-primary" onclick="ActivityRunner.acceptAndClosePolicy()">Tick & Agree</button>`
                 : `<button type="button" class="btn btn-primary" onclick="ActivityRunner.close()">Close</button>`}
+            </div>
+          `;
+          return;
+        }
+
+        if (s.kind === "captcha_task") {
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div class="card-title" style="margin:0;">${s.item.title}</div>
+              <span class="badge badge-info">+${s.item.coins} Coins</span>
+            </div>
+            <p class="muted" style="margin-bottom:12px;">Step 1: Solve captcha → Step 2: Watch ad → Step 3: Claim coins.</p>
+
+            <div class="captcha-box">
+              <div class="captcha-code-row">
+                <span class="captcha-challenge">${s.captchaCode}</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="ActivityRunner.refreshTaskCaptcha()">↻ New</button>
+              </div>
+              <div class="input-group" style="margin-bottom:8px;">
+                <label>Enter Captcha Code Above</label>
+                <input class="input" id="taskCaptchaInput" type="text" maxlength="8" value="${s.inputVal || ""}" oninput="ActivityRunner.session.inputVal=this.value" placeholder="Type code..." ${s.captchaSolved ? "disabled" : ""} />
+              </div>
+              ${s.captchaSolved
+                ? `<span class="badge">✅ Captcha Verified</span>`
+                : `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.verifyTaskCaptcha()">Verify Captcha</button>`}
+            </div>
+
+            <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" ${s.captchaSolved ? "" : "disabled"} onclick="ActivityRunner.openCaptchaTaskAd()">
+              ${s.adOpened ? "✅ Ad Watched (Open Again)" : "📺 Watch Ad to Unlock Claim"}
+            </button>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button>
+              <button type="button" class="btn btn-primary" ${(s.captchaSolved && s.adOpened) ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Claim +${s.item.coins}</button>
             </div>
           `;
           return;
@@ -1856,6 +2025,17 @@
         const cfg = this.getConfig();
         return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
       },
+      detectSourceType(title) {
+        const titleLower = String(title || "").toLowerCase();
+        if (titleLower.includes("ad")) return "daily_ad";
+        if (titleLower.includes("check-in")) return "check_in";
+        if (titleLower.includes("survey")) return "survey";
+        if (titleLower.includes("task")) return "task";
+        if (titleLower.includes("game")) return "game";
+        if (titleLower.includes("refer") || titleLower.includes("signup")) return "referral_bonus";
+        if (titleLower.includes("payout")) return "payout";
+        return "other";
+      },
       async callCreditRewardEdgeFunction(payload) {
         if (!this.isSupabaseReady()) {
           return { ok: true, skipped: true };
@@ -1927,6 +2107,7 @@
       async syncLedgerToSupabase(user, entry) {
         if (!this.isSupabaseReady() || !entry) return false;
         const cfg = this.getConfig();
+        const sourceType = this.detectSourceType(entry.title);
         try {
           const endpoint = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/coin_ledger";
           const res = await fetch(endpoint, {
@@ -1940,6 +2121,9 @@
             body: JSON.stringify({
               tx_ref: entry.txRef,
               user_id: user.uid,
+              user_email: user.email,
+              user_name: user.name,
+              source_type: sourceType,
               delta_coins: Number(entry.coins) || 0,
               reason: entry.title
             })
@@ -1994,6 +2178,30 @@
           return null;
         }
       },
+      async fetchSupabaseAuditRows(limit = 50) {
+        if (!this.isSupabaseReady()) return null;
+        const cfg = this.getConfig();
+        const headers = {
+          "apikey": cfg.supabaseAnonKey,
+          "Authorization": "Bearer " + cfg.supabaseAnonKey
+        };
+        try {
+          const viewUrl = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/ledger_audit_view?select=*&order=created_at.desc&limit=${limit}`;
+          const viewRes = await fetch(viewUrl, { headers });
+          if (viewRes.ok) {
+            const rows = await viewRes.json();
+            return { rows, source: "ledger_audit_view" };
+          }
+
+          const ledgerUrl = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/coin_ledger?select=*&order=created_at.desc&limit=${limit}`;
+          const ledgerRes = await fetch(ledgerUrl, { headers });
+          if (!ledgerRes.ok) return null;
+          const rows = await ledgerRes.json();
+          return { rows, source: "coin_ledger" };
+        } catch {
+          return null;
+        }
+      },
       buildOfferwallUrl(provider, user) {
         const cfg = this.getConfig();
         const appId = (cfg.offerwallAppId || "DEMO_APP_ID").trim();
@@ -2016,8 +2224,38 @@
       authMode: "login",
       privacyAccepted: false,
       termsAccepted: false,
+      signupCaptchaCode: generateCaptchaCode(),
+      signupCaptchaInput: "",
+      signupHumanVerified: false,
       quoteOffset: 0,
+      selectedPayoutCoins: 5000,
       remoteWallets: null,
+      remoteAuditRows: null,
+      auditSourceFilter: "all",
+      refreshSignupCaptcha() {
+        this.signupCaptchaCode = generateCaptchaCode();
+        this.signupCaptchaInput = "";
+        this.signupHumanVerified = false;
+        renderApp();
+      },
+      verifySignupHumanAndCaptcha() {
+        const capEl = document.getElementById("authCaptchaInput");
+        const humEl = document.getElementById("authHumanCb");
+        const typed = (capEl ? capEl.value : this.signupCaptchaInput || "").trim().toUpperCase();
+        const isHuman = Boolean(humEl ? humEl.checked : this.signupHumanVerified);
+        this.signupCaptchaInput = typed;
+        this.signupHumanVerified = isHuman;
+
+        if (!typed || typed !== this.signupCaptchaCode) {
+          return showToast("Captcha code does not match. Please try again!", true);
+        }
+        if (!isHuman) {
+          return showToast("Please tick 'Verify Human' box first!", true);
+        }
+        this.signupHumanVerified = true;
+        showToast("Human & Captcha verified!");
+        renderApp();
+      },
       getUsers() {
         try {
           const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
@@ -2047,6 +2285,8 @@
 
         return {
           ...u,
+          mobile: u.mobile || "",
+          humanVerified: Boolean(u.humanVerified),
           coins: Number(u.coins) || 0,
           referralCount: Number(u.referralCount) || 0,
           referredBy: u.referredBy || null,
@@ -2071,9 +2311,16 @@
         const nextUsers = exists ? users.map(u => u.uid === norm.uid ? norm : u) : [...users, norm];
         this.saveUsers(nextUsers);
       },
-      async signUp(name, email, password, refCode, agreedTerms) {
+      async signUp(name, mobile, email, password, refCode, agreedTerms, captchaOk, humanOk) {
         if (!agreedTerms) {
           return { ok: false, error: "Please tick both Privacy Policy and Terms & Conditions to sign up." };
+        }
+        const cleanMobile = String(mobile || "").replace(/\D/g, "");
+        if (cleanMobile.length < 10) {
+          return { ok: false, error: "Please enter a valid mobile number (at least 10 digits)." };
+        }
+        if (!captchaOk || !humanOk) {
+          return { ok: false, error: "Please complete Captcha and Verify Human before signing up." };
         }
         return SecurityShield.runOnce("auth_signup", async () => {
           const cleanEmail = email.trim().toLowerCase();
@@ -2138,12 +2385,14 @@
           const newUser = this.normalizeUser({
             uid,
             name: name.trim(),
+            mobile: cleanMobile,
             email: cleanEmail,
             pwdHash,
             myRef,
             referredBy: appliedRef,
             referralCount: 0,
             termsAccepted: true,
+            humanVerified: true,
             termsAcceptedAt: new Date().toISOString(),
             dailyAds: { date: getTodayKey(), count: 0, pendingAdNo: 0 },
             checkIn: { daysClaimed: 0, lastDate: null, adOpenedDate: null },
@@ -2152,6 +2401,10 @@
             ledger,
             payouts: []
           });
+
+          this.signupCaptchaCode = generateCaptchaCode();
+          this.signupCaptchaInput = "";
+          this.signupHumanVerified = false;
 
           const nextUsers = [...users, newUser];
           if (referrerToSync) {
@@ -2200,8 +2453,12 @@
         ActivityRunner.close();
         this.currentTab = "earn";
         this.remoteWallets = null;
+        this.remoteAuditRows = null;
         this.privacyAccepted = false;
         this.termsAccepted = false;
+        this.signupCaptchaCode = generateCaptchaCode();
+        this.signupCaptchaInput = "";
+        this.signupHumanVerified = false;
         localStorage.removeItem(STORAGE_KEYS.SESSION);
         renderApp();
       },
@@ -2215,6 +2472,7 @@
           ActivityRunner.close();
           this.currentTab = "earn";
           this.remoteWallets = null;
+          this.remoteAuditRows = null;
           this.privacyAccepted = false;
           this.termsAccepted = false;
           localStorage.removeItem(STORAGE_KEYS.SESSION);
@@ -2598,8 +2856,22 @@
 
       if (MoneyGoEngine.authMode === "signup") {
         const name = document.getElementById("authName").value;
+        const mobile = document.getElementById("authMobile").value;
         const ref = document.getElementById("authRef").value;
-        const res = await MoneyGoEngine.signUp(name, email, password, ref, true);
+        const capEl = document.getElementById("authCaptchaInput");
+        const humEl = document.getElementById("authHumanCb");
+        const typedCap = (capEl ? capEl.value : MoneyGoEngine.signupCaptchaInput || "").trim().toUpperCase();
+        const isHuman = Boolean(humEl ? humEl.checked : MoneyGoEngine.signupHumanVerified);
+        const captchaOk = typedCap === MoneyGoEngine.signupCaptchaCode;
+
+        if (!captchaOk) {
+          return showToast("Incorrect captcha code. Please verify captcha!", true);
+        }
+        if (!isHuman || !MoneyGoEngine.signupHumanVerified) {
+          return showToast("Please complete Captcha & Verify Human first!", true);
+        }
+
+        const res = await MoneyGoEngine.signUp(name, mobile, email, password, ref, true, true, true);
         if (!res.ok) return showToast(res.error, true);
         showToast("Account created! +200 Signup coins credited.");
       } else {
@@ -2607,6 +2879,14 @@
         if (!res.ok) return showToast(res.error, true);
         showToast("Welcome back!");
       }
+      renderApp();
+    }
+
+    function selectQuickPayout(coins) {
+      const validCoins = Number(coins) || 5000;
+      MoneyGoEngine.selectedPayoutCoins = validCoins;
+      const wdCoinsInput = document.getElementById("wdCoins");
+      if (wdCoinsInput) wdCoinsInput.value = String(validCoins);
       renderApp();
     }
 
@@ -2650,6 +2930,16 @@
       renderApp();
     }
 
+    async function handleRefreshAuditView() {
+      const result = await BackendBridge.fetchSupabaseAuditRows(50);
+      if (!result || !Array.isArray(result.rows)) {
+        return showToast("Audit view ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല (Supabase / RLS പരിശോധിക്കുക)", true);
+      }
+      MoneyGoEngine.remoteAuditRows = result.rows;
+      showToast(`${result.source}-ൽ നിന്ന് ${result.rows.length} എൻട്രികൾ ലോഡ് ചെയ്തു`);
+      renderApp();
+    }
+
     function renderAuthView(root) {
       const isSignup = MoneyGoEngine.authMode === "signup";
       root.innerHTML = `
@@ -2677,6 +2967,10 @@
                 <label>${t("fullName")}</label>
                 <input class="input" id="authName" type="text" required placeholder="Your name" />
               </div>
+              <div class="input-group">
+                <label>${t("mobileNumber")}</label>
+                <input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" placeholder="e.g. 9876543210" />
+              </div>
             ` : ""}
             <div class="input-group">
               <label>${t("email")}</label>
@@ -2690,6 +2984,23 @@
               <div class="input-group">
                 <label>${t("refCodeOpt")}</label>
                 <input class="input" id="authRef" type="text" placeholder="e.g. MGO1234" />
+              </div>
+              <div class="captcha-box">
+                <div class="captcha-code-row">
+                  <span class="captcha-challenge">${MoneyGoEngine.signupCaptchaCode}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.refreshSignupCaptcha()">↻ New</button>
+                </div>
+                <div class="input-group" style="margin-bottom:8px;">
+                  <label>Captcha Code</label>
+                  <input class="input" id="authCaptchaInput" type="text" maxlength="8" value="${MoneyGoEngine.signupCaptchaInput}" oninput="MoneyGoEngine.signupCaptchaInput=this.value" placeholder="Enter captcha shown above" />
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;">
+                  <input type="checkbox" id="authHumanCb" ${MoneyGoEngine.signupHumanVerified ? "checked" : ""} onchange="MoneyGoEngine.signupHumanVerified=this.checked" style="width:17px;height:17px;accent-color:var(--accent);" />
+                  <span style="font-size:13px;font-weight:600;">Verify Human (I am not a robot)</span>
+                </label>
+                ${MoneyGoEngine.signupHumanVerified
+                  ? `<span class="badge">✅ Human & Captcha Verified</span>`
+                  : `<button type="button" class="btn btn-secondary" onclick="MoneyGoEngine.verifySignupHumanAndCaptcha()">Verify Human & Captcha</button>`}
               </div>
             ` : ""}
 
@@ -2917,6 +3228,13 @@
     }
 
     function renderWalletTab(root, user) {
+      const selectedCoins = Number(MoneyGoEngine.selectedPayoutCoins) || 5000;
+      const quickButtonsHtml = QUICK_PAYOUT_TIERS.map(tier => `
+        <button type="button" class="quick-payout-btn ${selectedCoins === tier.coins ? "active" : ""}" onclick="selectQuickPayout(${tier.coins})">
+          ${tier.label}
+        </button>
+      `).join("");
+
       root.innerHTML = `
         <div class="card">
           <div class="muted">${t("availBal")}</div>
@@ -2943,8 +3261,12 @@
               <input class="input" id="wdDest" type="text" required placeholder="name@upi or email@domain.com" />
             </div>
             <div class="input-group">
+              <label>Quick Payout Options (Min ₹50)</label>
+              <div class="quick-payout-grid">${quickButtonsHtml}</div>
+            </div>
+            <div class="input-group">
               <label>${t("coinsRedeemLabel")}</label>
-              <input class="input" id="wdCoins" type="number" min="5000" step="100" required value="5000" />
+              <input class="input" id="wdCoins" type="number" min="5000" step="100" required value="${selectedCoins}" oninput="MoneyGoEngine.selectedPayoutCoins=Number(this.value)||5000;" />
             </div>
             <button class="btn btn-primary" type="submit">${t("submitPayoutBtn")}</button>
           </form>
@@ -3023,6 +3345,35 @@
             `;
           }).join("");
 
+      const allAuditRows = Array.isArray(MoneyGoEngine.remoteAuditRows) ? MoneyGoEngine.remoteAuditRows : [];
+      const selectedSource = MoneyGoEngine.auditSourceFilter || "all";
+      const filteredAuditRows = selectedSource === "all"
+        ? allAuditRows
+        : allAuditRows.filter(r => String(r.source_type || "general") === selectedSource);
+
+      const auditHtml = Array.isArray(MoneyGoEngine.remoteAuditRows)
+        ? (filteredAuditRows.length === 0
+            ? `<p class="muted" style="margin-top:8px;">ഈ ഫിൽട്ടറിൽ എൻട്രികൾ ഒന്നുമില്ല.</p>`
+            : filteredAuditRows.map(r => {
+                const delta = Number(r.delta_coins ?? r.coins ?? 0);
+                const who = r.user_label || r.user_name || r.user_email || r.email || r.user_id || "Unknown";
+                const src = r.source_type || BackendBridge.detectSourceType(r.reason || r.title || "");
+                const timeText = r.created_at ? new Date(r.created_at).toLocaleString() : (r.time || "");
+                return `
+                  <div class="task-item">
+                    <div>
+                      <div style="font-weight:700;font-size:13px;">${who} • <span class="badge badge-info">${src}</span></div>
+                      <div class="muted">${r.reason || r.title || "Ledger Entry"}</div>
+                      <div class="muted">${r.user_email || r.email || r.user_id || ""} • ${timeText}</div>
+                    </div>
+                    <div style="font-weight:800;color:${delta >= 0 ? "var(--accent)" : "var(--danger)"}">
+                      ${delta >= 0 ? "+" : ""}${delta}
+                    </div>
+                  </div>
+                `;
+              }).join(""))
+        : `<p class="muted" style="margin-top:8px;">Supabase-ലെ Coin Ledger Audit വിവരങ്ങൾ കാണാൻ Refresh അമർത്തുക.</p>`;
+
       const usersHtml = allUsers.map(u => `
         <div class="task-item">
           <div>
@@ -3053,6 +3404,27 @@
           <div class="card-title">💸 Payout Requests (${allPendingOrRecent.length})</div>
           <p class="muted" style="margin-bottom:10px;">Approve paid requests or Reject to automatically refund coins to the user's ledger.</p>
           ${payoutsHtml}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">📊 Coin Ledger Audit View</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="handleRefreshAuditView()">Refresh</button>
+          </div>
+          <div class="input-group" style="margin-bottom:10px;">
+            <label>Filter by Source Type</label>
+            <select onchange="MoneyGoEngine.auditSourceFilter=this.value;renderApp();">
+              <option value="all" ${selectedSource === "all" ? "selected" : ""}>All Sources</option>
+              <option value="daily_ad" ${selectedSource === "daily_ad" ? "selected" : ""}>Daily Ad</option>
+              <option value="check_in" ${selectedSource === "check_in" ? "selected" : ""}>Check-In</option>
+              <option value="survey" ${selectedSource === "survey" ? "selected" : ""}>Survey</option>
+              <option value="task" ${selectedSource === "task" ? "selected" : ""}>Task</option>
+              <option value="game" ${selectedSource === "game" ? "selected" : ""}>Game</option>
+              <option value="referral_bonus" ${selectedSource === "referral_bonus" ? "selected" : ""}>Referral / Signup</option>
+              <option value="payout" ${selectedSource === "payout" ? "selected" : ""}>Payout</option>
+            </select>
+          </div>
+          ${auditHtml}
         </div>
 
         <div class="card">
@@ -3101,6 +3473,9 @@
 create table if not exists public.coin_ledger (
   tx_ref text primary key,
   user_id text references public.wallets(user_id) on delete cascade,
+  user_email text,
+  user_name text,
+  source_type text,
   delta_coins bigint not null,
   reason text,
   created_at timestamptz default now()
@@ -3157,6 +3532,7 @@ create table if not exists public.payout_requests (
           <div class="card-title">${t("accShieldTitle")}</div>
           <p class="muted">User ID: <strong>${user.uid}</strong></p>
           <p class="muted">Email: <strong>${user.email}</strong></p>
+          ${user.mobile ? `<p class="muted">Mobile: <strong>${user.mobile}</strong></p>` : ""}
           <p class="muted">${t("myRefLabel")} <strong style="color:var(--gold)">${user.myRef}</strong></p>
           <p class="muted">${t("totalRefLabel")} <strong>${Number(user.referralCount) || 0}</strong></p>
           <p class="muted">${t("fpLabel")} <strong>${user.deviceFp}</strong></p>
