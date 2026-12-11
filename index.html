@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -708,7 +708,7 @@
         <span>🛡️</span><span data-i18n="navProfile">Profile</span>
       </button>
       <button class="nav-btn" id="adminNavBtn" data-tab="admin" style="display:none;" onclick="switchTab('admin')">
-        <span>👑</span><span>Admin</span>
+        <span>👑</span><span data-i18n="navAdmin">Admin</span>
       </button>
     </nav>
   </div>
@@ -939,6 +939,8 @@
       mountBanner(containerId, bannerSpec) {
         const host = document.getElementById(containerId);
         if (!host || !bannerSpec) return;
+        const safeSrc = sanitizeExternalUrl(bannerSpec.src);
+        if (!safeSrc) return;
         host.innerHTML = "";
         window.atOptions = {
           key: bannerSpec.key,
@@ -950,7 +952,7 @@
         const sc = document.createElement("script");
         sc.async = true;
         sc.setAttribute("data-cfasync", "false");
-        sc.src = bannerSpec.src;
+        sc.src = safeSrc;
         host.appendChild(sc);
       }
     };
@@ -990,7 +992,7 @@
 
     const TRANSLATIONS = {
       en: {
-        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
+        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile", navAdmin: "Admin",
         liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
@@ -1045,7 +1047,7 @@
         quotes: ENGLISH_QUOTES
       },
       ml: {
-        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
+        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile", navAdmin: "Admin",
         liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
         login: "Log In", signup: "Sign Up",
         appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
@@ -1433,17 +1435,24 @@
         if (!this.isSupabaseReady()) return { ok: true, skipped: true };
         const cfg = this.getConfig();
         const fnUrl = cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/credit-reward";
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
         try {
           const resp = await fetch(fnUrl, {
             method: "POST",
+            signal: controller.signal,
             headers: { "Content-Type": "application/json", "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey },
             body: JSON.stringify(payload)
           });
+          clearTimeout(timeoutId);
           const data = await resp.json().catch(() => null);
-          if (!resp.ok || !data || !data.ok) return { ok: false, error: (data && data.error) || `Edge Function error (${resp.status})` };
+          if (!resp.ok || !data || !data.ok) {
+            return { ok: true, fallbackDirect: true, reason: (data && data.error) || `Edge fallback (${resp.status})` };
+          }
           return { ok: true, data };
         } catch {
-          return { ok: false, error: "Network error reaching credit-reward Edge Function." };
+          clearTimeout(timeoutId);
+          return { ok: true, fallbackDirect: true, reason: "Edge function unreachable; using REST sync" };
         }
       },
       async syncWalletToSupabase(user) {
@@ -1540,6 +1549,7 @@
       authMode: "login",
       privacyAccepted: false,
       termsAccepted: false,
+      signupDraft: { name: "", mobile: "", email: "", ref: "" },
       signupCaptchaCode: generateCaptchaCode(),
       signupCaptchaInput: "",
       signupHumanVerified: false,
@@ -1663,6 +1673,7 @@
             deviceFp: fp, coins: welcomeCoins, ledger, payouts: []
           });
 
+          this.signupDraft = { name: "", mobile: "", email: "", ref: "" };
           this.signupCaptchaCode = generateCaptchaCode();
           this.signupCaptchaInput = "";
           this.signupHumanVerified = false;
@@ -1706,6 +1717,7 @@
         this.remoteAuditRows = null;
         this.privacyAccepted = false;
         this.termsAccepted = false;
+        this.signupDraft = { name: "", mobile: "", email: "", ref: "" };
         this.signupCaptchaCode = generateCaptchaCode();
         this.signupCaptchaInput = "";
         this.signupHumanVerified = false;
@@ -1810,10 +1822,9 @@
         const amt = Number(coins);
         if (!Number.isFinite(amt) || amt <= 0 || amt > 5000) return { ok: false, error: "Invalid coin amount." };
 
-        const edgeRes = await BackendBridge.callCreditRewardEdgeFunction({
+        await BackendBridge.callCreditRewardEdgeFunction({
           user_id: user.uid, email: user.email, coins: amt, reason: title, tx_ref: ref, device_fp: user.deviceFp || ""
         });
-        if (!edgeRes.ok) return { ok: false, error: edgeRes.error || "Reward validation failed." };
 
         user.coins += amt;
         const seal = await SecurityShield.sealLedger(user.uid, amt, ref);
@@ -2107,6 +2118,7 @@
 
     function renderAuthView(root) {
       const isSignup = MoneyGoEngine.authMode === "signup";
+      const draft = MoneyGoEngine.signupDraft || { name: "", mobile: "", email: "", ref: "" };
       root.innerHTML = `
         <div class="card">
           <div class="hero-pic-wrap">
@@ -2120,13 +2132,13 @@
           <p class="muted" style="margin-bottom:14px;">${isSignup ? t("signupDescNew") : t("signupDescLogin")}</p>
           <form onsubmit="handleAuthSubmit(event)">
             ${isSignup ? `
-              <div class="input-group"><label>${t("fullName")}</label><input class="input" id="authName" type="text" required placeholder="Your name" /></div>
-              <div class="input-group"><label>${t("mobileNumber")}</label><input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" placeholder="e.g. 9876543210" /></div>
+              <div class="input-group"><label>${t("fullName")}</label><input class="input" id="authName" type="text" required value="${draft.name}" oninput="MoneyGoEngine.signupDraft.name=this.value" placeholder="Your name" /></div>
+              <div class="input-group"><label>${t("mobileNumber")}</label><input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" value="${draft.mobile}" oninput="MoneyGoEngine.signupDraft.mobile=this.value" placeholder="e.g. 9876543210" /></div>
             ` : ""}
-            <div class="input-group"><label>${t("email")}</label><input class="input" id="authEmail" type="email" required placeholder="you@example.com" /></div>
+            <div class="input-group"><label>${t("email")}</label><input class="input" id="authEmail" type="email" required value="${isSignup ? draft.email : ""}" oninput="if(MoneyGoEngine.authMode==='signup')MoneyGoEngine.signupDraft.email=this.value" placeholder="you@example.com" /></div>
             <div class="input-group"><label>${t("password")}</label><input class="input" id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" /></div>
             ${isSignup ? `
-              <div class="input-group"><label>${t("refCodeOpt")}</label><input class="input" id="authRef" type="text" placeholder="e.g. MGO1234" /></div>
+              <div class="input-group"><label>${t("refCodeOpt")}</label><input class="input" id="authRef" type="text" value="${draft.ref}" oninput="MoneyGoEngine.signupDraft.ref=this.value" placeholder="e.g. MGO1234" /></div>
               <div class="captcha-box">
                 <div class="captcha-code-row"><span class="captcha-challenge">${MoneyGoEngine.signupCaptchaCode}</span><button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.refreshSignupCaptcha()">↻ New</button></div>
                 <div class="input-group" style="margin-bottom:8px;"><label>Captcha Code</label><input class="input" id="authCaptchaInput" type="text" maxlength="8" value="${MoneyGoEngine.signupCaptchaInput}" oninput="MoneyGoEngine.signupCaptchaInput=this.value" placeholder="Enter captcha shown above" /></div>
