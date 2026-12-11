@@ -124,17 +124,6 @@
       gap: 6px;
     }
 
-    .install-btn {
-      background: var(--accent);
-      color: #04130d;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .lang-select {
       width: auto;
       padding: 6px 10px;
@@ -157,6 +146,54 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+    }
+
+    .user-box {
+      background: var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .user-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .user-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-group {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .cat-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cat-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .card-title {
@@ -197,12 +234,6 @@
       border: 1px solid var(--border);
     }
 
-    .btn-danger-text {
-      background: var(--surface-2);
-      color: #ff4d4d;
-      border: 1px solid var(--border);
-    }
-
     .btn-sm {
       width: auto;
       padding: 8px 12px;
@@ -222,7 +253,7 @@
       margin-bottom: 5px;
     }
 
-    .input, select, textarea {
+    .input, select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
@@ -245,6 +276,10 @@
       margin-bottom: 8px;
     }
 
+    .task-item:last-child {
+      margin-bottom: 0;
+    }
+
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -258,6 +293,11 @@
     .badge-info {
       background: rgba(56, 189, 248, 0.15);
       color: var(--info);
+    }
+
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
     }
 
     .tabs-row {
@@ -293,27 +333,6 @@
       overflow: hidden;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.02);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(6px);
-      z-index: 90;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
     }
 
     .bottom-nav {
@@ -397,19 +416,6 @@
       color: var(--gold);
       margin-top: 4px;
     }
-
-    .code-box {
-      background: #050811;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-family: monospace;
-      font-size: 11px;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-      word-break: break-all;
-      margin-top: 8px;
-    }
   </style>
 </head>
 <body>
@@ -429,17 +435,12 @@
           <option value="en">EN</option>
           <option value="ml">മലയാളം</option>
         </select>
-        <button class="install-btn" id="installAppBtn" style="display:none;">Install</button>
         <div class="coin-pill" id="headerCoins">🪙 0</div>
       </div>
     </header>
 
     <div class="toast" id="toastBox"></div>
     <main class="content" id="appRoot"></main>
-
-    <div class="modal-backdrop" id="activityModal">
-      <div class="modal-card" id="activityModalCard"></div>
-    </div>
 
     <nav class="bottom-nav" id="bottomNav" style="display:none;">
       <button class="nav-btn active" data-tab="earn" onclick="switchTab('earn')">
@@ -464,12 +465,11 @@
     window.addEventListener("error", function (ev) {
       const root = document.getElementById("appRoot");
       if (root && !root.innerHTML.trim()) {
-        root.innerHTML = `<div class="card"><div class="card-title" style="color:#fca5a5;">Script Error Detected</div><p class="muted">${ev.message || "Unknown error"} (Line ${ev.lineno || "?"})</p></div>`;
+        root.innerHTML = `<div class="card"><div class="card-title" style="color:#fca5a5;">Script Error</div><p class="muted">${ev.message || "Error"} (Line ${ev.lineno || "?"})</p></div>`;
       }
     });
 
     const ADMIN_EMAIL = "adheeb064@gmail.com";
-    const SUPPORT_EMAIL = "moneygo.support.help@gmail.com";
     const ADSTERRA_SMARTLINK = "https://arwf.org/4/f596092fd73703d7d870e3397c1c94a5";
     const ADSTERRA_BANNER_300X250 = {
       key: "1000025adce00a8eaa73bc84ff31a6cf",
@@ -480,13 +480,83 @@
     };
     const DEFAULT_SUPABASE_URL = "https://tdmfhzmwksedrpdqwixv.supabase.co";
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_Qpkml_Bfh94cgt3deouA3A_UpWkvXMN";
-    const DEFAULT_APP_SHARE_URL = "https://adheebksr1.github.io/MoneyGo/";
 
     const STORAGE_KEYS = {
       USERS: "moneygo_users_v1",
       SESSION: "moneygo_session_v1",
       CONFIG: "moneygo_config_v1"
     };
+
+    const CATEGORY_META = {
+      check_in: { label: "📅 Daily Check-In" },
+      daily_ad: { label: "📺 Daily Ads" },
+      survey: { label: "📝 Surveys" },
+      task: { label: "⚡ Tasks" },
+      game: { label: "🎮 Games" },
+      referral_bonus: { label: "🎁 Referral & Signup" },
+      payout: { label: "💳 Wallet / Payout" },
+      other: { label: "📌 Other" }
+    };
+
+    const CATEGORY_ORDER = ["check_in", "daily_ad", "survey", "task", "game", "referral_bonus", "payout", "other"];
+
+    function detectCategoryKey(item) {
+      if (item && item.category && CATEGORY_META[item.category]) return item.category;
+      const titleLower = String((item && item.title) || "").toLowerCase();
+      if (titleLower.includes("check-in")) return "check_in";
+      if (titleLower.includes("ad")) return "daily_ad";
+      if (titleLower.includes("survey")) return "survey";
+      if (titleLower.includes("task")) return "task";
+      if (titleLower.includes("game")) return "game";
+      if (titleLower.includes("refer") || titleLower.includes("signup")) return "referral_bonus";
+      if (titleLower.includes("payout")) return "payout";
+      return "other";
+    }
+
+    function renderCategoryBoxesHtml(entries, emptyText = "No entries yet.") {
+      const grouped = {};
+      CATEGORY_ORDER.forEach(k => { grouped[k] = []; });
+      (Array.isArray(entries) ? entries : []).forEach(entry => {
+        const cat = detectCategoryKey(entry);
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(entry);
+      });
+
+      const activeCats = CATEGORY_ORDER.filter(cat => grouped[cat] && grouped[cat].length > 0);
+      if (activeCats.length === 0) {
+        return `<p class="muted">${emptyText}</p>`;
+      }
+
+      return activeCats.map(cat => {
+        const list = grouped[cat];
+        const netCoins = list.reduce((sum, item) => sum + (Number(item.coins) || 0), 0);
+        const meta = CATEGORY_META[cat] || CATEGORY_META.other;
+        const rowsHtml = list.map(item => {
+          const c = Number(item.coins) || 0;
+          return `
+            <div class="task-item">
+              <div>
+                <div style="font-weight:700;font-size:13px;">${item.title}</div>
+                ${item.time ? `<div class="muted">${item.time}</div>` : ""}
+              </div>
+              <div style="font-weight:800;color:${c >= 0 ? "var(--accent)" : "var(--danger)"}">
+                ${c >= 0 ? "+" : ""}${c}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="cat-group">
+            <div class="cat-group-head">
+              <div class="cat-group-title">${meta.label} (${list.length})</div>
+              <span class="badge ${netCoins >= 0 ? "" : "badge-danger"}">${netCoins >= 0 ? "+" : ""}${netCoins} Coins</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join("");
+    }
 
     const AdsterraLoader = {
       mountBanner(containerId, bannerSpec) {
@@ -532,11 +602,10 @@
         return {
           lang: s.lang || "en",
           supabaseUrl: (s.supabaseUrl || DEFAULT_SUPABASE_URL).trim(),
-          supabaseAnonKey: (s.supabaseAnonKey || DEFAULT_SUPABASE_ANON_KEY).trim(),
-          appShareUrl: (s.appShareUrl || DEFAULT_APP_SHARE_URL).trim()
+          supabaseAnonKey: (s.supabaseAnonKey || DEFAULT_SUPABASE_ANON_KEY).trim()
         };
       } catch {
-        return { lang: "en", supabaseUrl: DEFAULT_SUPABASE_URL, supabaseAnonKey: DEFAULT_SUPABASE_ANON_KEY, appShareUrl: DEFAULT_APP_SHARE_URL };
+        return { lang: "en", supabaseUrl: DEFAULT_SUPABASE_URL, supabaseAnonKey: DEFAULT_SUPABASE_ANON_KEY };
       }
     }
 
@@ -576,18 +645,23 @@
       saveUsers(users);
     }
 
-    async function syncWallet(user) {
+    function isAdmin(user) {
+      return Boolean(user && user.email && user.email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    async function syncWalletAndLedger(user, entry) {
       const cfg = getConfig();
       if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+      const headers = {
+        "Content-Type": "application/json",
+        "apikey": cfg.supabaseAnonKey,
+        "Authorization": "Bearer " + cfg.supabaseAnonKey,
+        "Prefer": "resolution=merge-duplicates"
+      };
       try {
         await fetch(cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/wallets", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": cfg.supabaseAnonKey,
-            "Authorization": "Bearer " + cfg.supabaseAnonKey,
-            "Prefer": "resolution=merge-duplicates"
-          },
+          headers,
           body: JSON.stringify({
             user_id: user.uid,
             email: user.email,
@@ -595,6 +669,21 @@
             updated_at: new Date().toISOString()
           })
         });
+        if (entry) {
+          await fetch(cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/coin_ledger", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              tx_ref: entry.txRef || ("TX_" + Date.now()),
+              user_id: user.uid,
+              user_email: user.email,
+              user_name: user.name,
+              source_type: detectCategoryKey(entry),
+              delta_coins: Number(entry.coins) || 0,
+              reason: entry.title
+            })
+          });
+        }
       } catch (_) {}
     }
 
@@ -609,6 +698,13 @@
         if (users.some(u => u.email === email)) {
           return showToast("Email already registered. Please log in.", true);
         }
+        const welcomeEntry = {
+          txRef: "TX_" + Date.now() + "_S",
+          title: "Signup Bonus",
+          category: "referral_bonus",
+          coins: 200,
+          time: new Date().toLocaleString()
+        };
         const newUser = {
           uid: "MGO_" + Math.random().toString(36).substring(2, 8).toUpperCase(),
           name,
@@ -616,18 +712,17 @@
           pass,
           coins: 200,
           dailyAds: { date: getTodayKey(), count: 0 },
-          ledger: [{ title: "Signup Bonus", coins: 200, time: new Date().toLocaleString() }],
-          payouts: []
+          ledger: [welcomeEntry]
         };
         upsertUser(newUser);
         localStorage.setItem(STORAGE_KEYS.SESSION, newUser.uid);
-        await syncWallet(newUser);
+        await syncWalletAndLedger(newUser, welcomeEntry);
         showToast("Account created! +200 Coins added.");
       } else {
         const found = users.find(u => u.email === email && u.pass === pass);
         if (!found) return showToast("Invalid email or password.", true);
         localStorage.setItem(STORAGE_KEYS.SESSION, found.uid);
-        await syncWallet(found);
+        await syncWalletAndLedger(found, null);
         showToast("Welcome back!");
       }
       renderApp();
@@ -644,6 +739,24 @@
       renderApp();
     }
 
+    async function addReward(title, category, coins) {
+      const user = getSessionUser();
+      if (!user) return;
+      const entry = {
+        txRef: "TX_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        category,
+        coins: Number(coins) || 0,
+        time: new Date().toLocaleString()
+      };
+      user.coins = (Number(user.coins) || 0) + entry.coins;
+      user.ledger = Array.isArray(user.ledger) ? [entry, ...user.ledger] : [entry];
+      upsertUser(user);
+      await syncWalletAndLedger(user, entry);
+      showToast(`+${entry.coins} Coins added (${title})!`);
+      renderApp();
+    }
+
     async function claimDailyAd() {
       const user = getSessionUser();
       if (!user) return;
@@ -656,25 +769,8 @@
       }
       window.open(ADSTERRA_SMARTLINK, "_blank", "noopener,noreferrer");
       user.dailyAds.count += 1;
-      user.coins = (Number(user.coins) || 0) + 10;
-      user.ledger = user.ledger || [];
-      user.ledger.unshift({ title: `Daily Ad #${user.dailyAds.count}`, coins: 10, time: new Date().toLocaleString() });
       upsertUser(user);
-      await syncWallet(user);
-      showToast(`+10 Coins added (${user.dailyAds.count}/3 today)!`);
-      renderApp();
-    }
-
-    async function claimQuickTask(title, coins) {
-      const user = getSessionUser();
-      if (!user) return;
-      user.coins = (Number(user.coins) || 0) + coins;
-      user.ledger = user.ledger || [];
-      user.ledger.unshift({ title, coins, time: new Date().toLocaleString() });
-      upsertUser(user);
-      await syncWallet(user);
-      showToast(`+${coins} Coins added for ${title}!`);
-      renderApp();
+      await addReward(`Daily Ad #${user.dailyAds.count} (${user.dailyAds.count}/3)`, "daily_ad", 10);
     }
 
     function renderAuth(root) {
@@ -723,6 +819,15 @@
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="card-title">📅 Daily Check-In</div>
+            <span class="badge badge-info">+10 Coins</span>
+          </div>
+          <p class="muted" style="margin:6px 0 10px;">Claim your daily check-in reward.</p>
+          <button type="button" class="btn btn-secondary" onclick="addReward('Daily Check-In', 'check_in', 10)">Claim Daily Check-In (+10)</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
             <div class="card-title">📺 Daily Advertisements (${adsUsed}/3)</div>
             <span class="badge">3/Day Limit</span>
           </div>
@@ -732,16 +837,20 @@
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div class="card-title">⚡ Quick Tasks</div>
+            <div class="card-title">⚡ Tasks, Surveys & Games</div>
             <span class="badge badge-info">Instant</span>
           </div>
           <div class="task-item" style="margin-top:10px;">
-            <div><div style="font-weight:700;font-size:13px;">Check Wallet & Balance</div><div class="muted">Review your coin balance • <strong>+25 Coins</strong></div></div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="claimQuickTask('Check Wallet Task', 25)">Claim +25</button>
+            <div><div style="font-weight:700;font-size:13px;">Quick Survey</div><div class="muted">Opinion poll • <strong>+25 Coins</strong></div></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addReward('Quick Survey', 'survey', 25)">Claim +25</button>
           </div>
           <div class="task-item">
-            <div><div style="font-weight:700;font-size:13px;">Explore App Features</div><div class="muted">Confirm app check • <strong>+30 Coins</strong></div></div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="claimQuickTask('Explore App Task', 30)">Claim +30</button>
+            <div><div style="font-weight:700;font-size:13px;">Explore App Task</div><div class="muted">App check • <strong>+30 Coins</strong></div></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addReward('Explore App Task', 'task', 30)">Claim +30</button>
+          </div>
+          <div class="task-item">
+            <div><div style="font-weight:700;font-size:13px;">Micro Game Session</div><div class="muted">Play & claim • <strong>+35 Coins</strong></div></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addReward('Micro Game Session', 'game', 35)">Claim +35</button>
           </div>
         </div>
 
@@ -764,14 +873,72 @@
       const ledger = Array.isArray(user.ledger) ? user.ledger : [];
       root.innerHTML = `
         <div class="card">
-          <div class="card-title">Coin Ledger (${ledger.length})</div>
-          ${ledger.length === 0 ? `<p class="muted">No entries yet.</p>` : ledger.map(item => `
-            <div class="task-item">
-              <div><div style="font-weight:700;font-size:13px;">${item.title}</div><div class="muted">${item.time || ""}</div></div>
-              <div style="font-weight:800;color:var(--accent);">+${item.coins}</div>
+          <div class="card-title">📜 History — User Box & Category Wise</div>
+          <p class="muted" style="margin-bottom:12px;">നിങ്ങളുടെ പേരിലുള്ള ബോക്സിനുള്ളിൽ കാറ്റഗറികൾ തിരിച്ച് കാണാം.</p>
+          <div class="user-box">
+            <div class="user-box-header">
+              <div>
+                <div style="font-weight:800;font-size:14px;">👤 ${user.name}</div>
+                <div class="muted">${user.email} • ID: ${user.uid}</div>
+              </div>
+              <span class="badge">🪙 ${user.coins || 0}</span>
             </div>
-          `).join("")}
+            ${renderCategoryBoxesHtml(ledger, "No entries yet.")}
+          </div>
         </div>
+      `;
+    }
+
+    function renderAdmin(root, user) {
+      if (!isAdmin(user)) {
+        root.innerHTML = `<div class="card"><div class="card-title">Access Denied</div><p class="muted">Admin only.</p></div>`;
+        return;
+      }
+      const selectedCat = window.__adminCat || "all";
+      const allUsers = getUsers();
+
+      const boxesHtml = allUsers.map(u => {
+        const list = (Array.isArray(u.ledger) ? u.ledger : []).filter(item =>
+          selectedCat === "all" || detectCategoryKey(item) === selectedCat
+        );
+        return `
+          <div class="user-box">
+            <div class="user-box-header">
+              <div>
+                <div style="font-weight:800;font-size:14px;">👤 ${u.name}</div>
+                <div class="muted">${u.email} • ID: ${u.uid}</div>
+              </div>
+              <span class="badge">🪙 ${u.coins || 0}</span>
+            </div>
+            ${renderCategoryBoxesHtml(list, "ഈ കാറ്റഗറിയിൽ എൻട്രികൾ ഇല്ല.")}
+          </div>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="card-title">👑 Admin — User Boxes & Categories</div>
+              <div class="muted">ഓരോ യൂസറിന്റെയും പേരിൽ വെവ്വേറെ ബോക്സും കാറ്റഗറി തിരിച്ചുള്ള ലിസ്റ്റും.</div>
+            </div>
+            <span class="badge badge-info">${allUsers.length} Users</span>
+          </div>
+          <div class="input-group" style="margin-top:12px;margin-bottom:0;">
+            <label>Filter Category</label>
+            <select onchange="window.__adminCat=this.value;renderApp();">
+              <option value="all" ${selectedCat === "all" ? "selected" : ""}>All Categories</option>
+              <option value="check_in" ${selectedCat === "check_in" ? "selected" : ""}>📅 Daily Check-In</option>
+              <option value="daily_ad" ${selectedCat === "daily_ad" ? "selected" : ""}>📺 Daily Ads</option>
+              <option value="survey" ${selectedCat === "survey" ? "selected" : ""}>📝 Surveys</option>
+              <option value="task" ${selectedCat === "task" ? "selected" : ""}>⚡ Tasks</option>
+              <option value="game" ${selectedCat === "game" ? "selected" : ""}>🎮 Games</option>
+              <option value="referral_bonus" ${selectedCat === "referral_bonus" ? "selected" : ""}>🎁 Referral & Signup</option>
+              <option value="payout" ${selectedCat === "payout" ? "selected" : ""}>💳 Wallet / Payout</option>
+            </select>
+          </div>
+        </div>
+        ${boxesHtml || `<div class="card"><p class="muted">No users found.</p></div>`}
       `;
     }
 
@@ -790,6 +957,7 @@
     function renderApp() {
       const root = document.getElementById("appRoot");
       const nav = document.getElementById("bottomNav");
+      const adminBtn = document.getElementById("adminNavBtn");
       const coinsEl = document.getElementById("headerCoins");
       const langSel = document.getElementById("langSelect");
       const cfg = getConfig();
@@ -799,12 +967,21 @@
       const user = getSessionUser();
       if (!user) {
         if (nav) nav.style.display = "none";
+        if (adminBtn) adminBtn.style.display = "none";
+        if (nav) nav.classList.remove("admin-nav");
         if (coinsEl) coinsEl.textContent = "🪙 0";
         renderAuth(root);
         return;
       }
 
-      if (nav) nav.style.display = "grid";
+      const adminActive = isAdmin(user);
+      if (nav) {
+        nav.style.display = "grid";
+        nav.classList.toggle("admin-nav", adminActive);
+      }
+      if (adminBtn) adminBtn.style.display = adminActive ? "flex" : "none";
+      if (!adminActive && window.__tab === "admin") window.__tab = "earn";
+
       if (coinsEl) coinsEl.textContent = `🪙 ${user.coins || 0}`;
       const tab = window.__tab || "earn";
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -812,6 +989,7 @@
       if (tab === "wallet") renderWallet(root, user);
       else if (tab === "history") renderHistory(root, user);
       else if (tab === "profile") renderProfile(root, user);
+      else if (tab === "admin" && adminActive) renderAdmin(root, user);
       else renderEarn(root, user);
     }
 
