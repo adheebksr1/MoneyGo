@@ -813,6 +813,14 @@
       { label: "₹1,000", coins: 100000 }
     ];
 
+    function escapeAttr(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function generateCaptchaCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let out = "";
@@ -1252,7 +1260,7 @@
         ActivityRotator.onItemCompleted(completedId);
         this.close();
         showToast(`Completed! +${s.item.coins} Coins added • Fresh set loaded!`);
-        renderApp();
+        safeRenderApp();
       },
       clearTimer() {
         if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
@@ -1281,11 +1289,11 @@
         }
         if (s.kind === "captcha_task") {
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge badge-info">+${s.item.coins} Coins</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${escapeAttr(s.item.title)}</div><span class="badge badge-info">+${s.item.coins} Coins</span></div>
             <p class="muted" style="margin-bottom:12px;">Step 1: Solve captcha → Step 2: Watch ad → Step 3: Claim coins.</p>
             <div class="captcha-box">
-              <div class="captcha-code-row"><span class="captcha-challenge">${s.captchaCode}</span><button type="button" class="btn btn-secondary btn-sm" onclick="ActivityRunner.refreshTaskCaptcha()">↻ New</button></div>
-              <div class="input-group" style="margin-bottom:8px;"><label>Enter Captcha Code Above</label><input class="input" id="taskCaptchaInput" type="text" maxlength="8" value="${s.inputVal || ""}" oninput="ActivityRunner.session.inputVal=this.value" placeholder="Type code..." ${s.captchaSolved ? "disabled" : ""} /></div>
+              <div class="captcha-code-row"><span class="captcha-challenge">${escapeAttr(s.captchaCode)}</span><button type="button" class="btn btn-secondary btn-sm" onclick="ActivityRunner.refreshTaskCaptcha()">↻ New</button></div>
+              <div class="input-group" style="margin-bottom:8px;"><label>Enter Captcha Code Above</label><input class="input" id="taskCaptchaInput" type="text" maxlength="8" value="${escapeAttr(s.inputVal || "")}" oninput="ActivityRunner.session.inputVal=this.value" placeholder="Type code..." ${s.captchaSolved ? "disabled" : ""} /></div>
               ${s.captchaSolved ? `<span class="badge">✅ Captcha Verified</span>` : `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.verifyTaskCaptcha()">Verify Captcha</button>`}
             </div>
             <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" ${s.captchaSolved ? "" : "disabled"} onclick="ActivityRunner.openCaptchaTaskAd()">${s.adOpened ? "✅ Ad Watched (Open Again)" : "📺 Watch Ad to Unlock Claim"}</button>
@@ -1296,20 +1304,20 @@
         if (s.kind === "survey") {
           const canSubmit = s.ans1 !== null && s.ans2 !== null;
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge">+${s.item.coins} Coins</span></div>
-            <p class="muted" style="margin-bottom:12px;">1. ${s.item.q1}</p>
-            ${s.item.o1.map((opt, i) => `<button type="button" class="option-btn ${s.ans1 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(1, ${i})">${opt}</button>`).join("")}
-            <p class="muted" style="margin:10px 0 8px;">2. ${s.item.q2}</p>
-            ${s.item.o2.map((opt, i) => `<button type="button" class="option-btn ${s.ans2 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(2, ${i})">${opt}</button>`).join("")}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${escapeAttr(s.item.title)}</div><span class="badge">+${s.item.coins} Coins</span></div>
+            <p class="muted" style="margin-bottom:12px;">1. ${escapeAttr(s.item.q1)}</p>
+            ${s.item.o1.map((opt, i) => `<button type="button" class="option-btn ${s.ans1 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(1, ${i})">${escapeAttr(opt)}</button>`).join("")}
+            <p class="muted" style="margin:10px 0 8px;">2. ${escapeAttr(s.item.q2)}</p>
+            ${s.item.o2.map((opt, i) => `<button type="button" class="option-btn ${s.ans2 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(2, ${i})">${escapeAttr(opt)}</button>`).join("")}
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${canSubmit ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Submit (+${s.item.coins})</button></div>
           `;
           return;
         }
         if (s.kind === "task") {
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge badge-info">+${s.item.coins} Coins</span></div>
-            <p class="muted" style="margin-bottom:12px;">${s.item.sub}</p>
-            <label style="display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);padding:12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;"><input type="checkbox" ${s.checked ? "checked" : ""} onchange="ActivityRunner.toggleTaskCheck(this.checked)" style="margin-top:3px;width:16px;height:16px;" /><span style="font-size:13px;line-height:1.45;">${s.item.confirmText}</span></label>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${escapeAttr(s.item.title)}</div><span class="badge badge-info">+${s.item.coins} Coins</span></div>
+            <p class="muted" style="margin-bottom:12px;">${escapeAttr(s.item.sub)}</p>
+            <label style="display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);padding:12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;"><input type="checkbox" ${s.checked ? "checked" : ""} onchange="ActivityRunner.toggleTaskCheck(this.checked)" style="margin-top:3px;width:16px;height:16px;" /><span style="font-size:13px;line-height:1.45;">${escapeAttr(s.item.confirmText)}</span></label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${s.checked ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Complete (+${s.item.coins})</button></div>
           `;
           return;
@@ -1317,8 +1325,8 @@
         if (s.kind === "game") {
           const readyToClaim = s.launched && s.remainingSec <= 0;
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge">+${s.item.coins} Coins</span></div>
-            <p class="muted" style="margin-bottom:12px;">${s.item.sub}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${escapeAttr(s.item.title)}</div><span class="badge">+${s.item.coins} Coins</span></div>
+            <p class="muted" style="margin-bottom:12px;">${escapeAttr(s.item.sub)}</p>
             <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" onclick="ActivityRunner.launchGameExternal()">${s.launched ? "Open Gamezop Again" : "Launch Gamezop"}</button>
             <div class="stat-box" style="margin-bottom:12px;text-align:center;"><div class="muted">Session Status</div><div style="font-size:15px;font-weight:800;color:${readyToClaim ? "var(--accent)" : "var(--gold)"};margin-top:4px;">${!s.launched ? "Tap Launch Gamezop to start" : (readyToClaim ? "Game session completed! Ready to claim." : `Playing... ${s.remainingSec}s left`)}</div></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${readyToClaim ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Claim +${s.item.coins}</button></div>
@@ -1346,7 +1354,7 @@
       document.documentElement.lang = validLang;
       document.documentElement.dir = validLang === "ar" ? "rtl" : "ltr";
       applyStaticTranslations();
-      renderApp();
+      safeRenderApp();
     }
 
     function applyStaticTranslations() {
@@ -1562,7 +1570,7 @@
         this.signupCaptchaCode = generateCaptchaCode();
         this.signupCaptchaInput = "";
         this.signupHumanVerified = false;
-        renderApp();
+        safeRenderApp();
       },
       verifySignupHumanAndCaptcha() {
         const capEl = document.getElementById("authCaptchaInput");
@@ -1575,7 +1583,7 @@
         if (!isHuman) return showToast("Please tick 'Verify Human' box first!", true);
         this.signupHumanVerified = true;
         showToast("Human & Captcha verified!");
-        renderApp();
+        safeRenderApp();
       },
       getUsers() {
         try {
@@ -1722,7 +1730,7 @@
         this.signupCaptchaInput = "";
         this.signupHumanVerified = false;
         localStorage.removeItem(STORAGE_KEYS.SESSION);
-        renderApp();
+        safeRenderApp();
       },
       async deleteCurrentAccount() {
         const user = this.getSessionUser();
@@ -1899,6 +1907,7 @@
 
     function showToast(msg, isError = false) {
       const box = document.getElementById("toastBox");
+      if (!box) return;
       box.textContent = msg;
       box.className = isError ? "toast error" : "toast";
       box.style.display = "block";
@@ -1917,7 +1926,7 @@
       if (tab === "admin" && !isAdminUser(user)) return showToast("Admin access only", true);
       MoneyGoEngine.currentTab = tab;
       document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-      renderApp();
+      safeRenderApp();
     }
 
     async function copyText(val, label) {
@@ -1986,43 +1995,43 @@
       const res = await MoneyGoEngine.deleteCurrentAccount();
       if (!res.ok) return showToast(res.error || "Could not delete account", true);
       showToast("Account deleted.");
-      renderApp();
+      safeRenderApp();
     }
 
     function handleOpenDailyAd() {
       const res = MoneyGoEngine.startDailyAdSmartlink();
       if (!res.ok) return showToast(res.error, true);
       showToast(`Ad #${res.pendingAdNo} opened! Tap "Claim +10 Coins" after viewing.`);
-      renderApp();
+      safeRenderApp();
     }
 
     async function handleWatchAd(btnEl) {
       if (btnEl) btnEl.disabled = true;
       const res = await MoneyGoEngine.watchDailyAd();
-      if (!res.ok) { showToast(res.error, true); renderApp(); return; }
+      if (!res.ok) { showToast(res.error, true); safeRenderApp(); return; }
       showToast(`Ad #${res.count}/3 complete! +${res.coins} Coins (Total: ${res.total})`);
-      renderApp();
+      safeRenderApp();
     }
 
     function handleRotateActivities() {
       ActivityRotator.rotateNow();
       showToast("New set of Surveys, Tasks & Games loaded!");
-      renderApp();
+      safeRenderApp();
     }
 
     function handleOpenCheckInAd() {
       const res = MoneyGoEngine.openCheckInAdSmartlink();
       if (!res.ok) return showToast(res.error, true);
       showToast("Check-in ad opened! Now tap Claim Daily Check-In (+10 Coins).");
-      renderApp();
+      safeRenderApp();
     }
 
     async function handleDailyCheckIn(btnEl) {
       if (btnEl) btnEl.disabled = true;
       const res = await MoneyGoEngine.claimDailyCheckIn();
-      if (!res.ok) { showToast(res.error, true); renderApp(); return; }
+      if (!res.ok) { showToast(res.error, true); safeRenderApp(); return; }
       showToast(`Check-In Day ${res.day}/7! +${res.coins} Coins (Total: ${res.total})`);
-      renderApp();
+      safeRenderApp();
     }
 
     function openOfferwall(provider) {
@@ -2061,7 +2070,7 @@
         if (!res.ok) return showToast(res.error, true);
         showToast("Welcome back!");
       }
-      renderApp();
+      safeRenderApp();
     }
 
     function selectQuickPayout(coins) {
@@ -2069,7 +2078,7 @@
       MoneyGoEngine.selectedPayoutCoins = validCoins;
       const wdCoinsInput = document.getElementById("wdCoins");
       if (wdCoinsInput) wdCoinsInput.value = String(validCoins);
-      renderApp();
+      safeRenderApp();
     }
 
     async function handleWithdrawSubmit(e) {
@@ -2077,7 +2086,7 @@
       const res = await MoneyGoEngine.requestWithdrawal(document.getElementById("wdMethod").value, document.getElementById("wdDest").value, document.getElementById("wdCoins").value);
       if (!res.ok) return showToast(res.error, true);
       showToast(`₹${res.payout.inr} payout requested! Credits within 24 hours.`);
-      renderApp();
+      safeRenderApp();
     }
 
     function handleSaveBridge(e) {
@@ -2090,14 +2099,14 @@
         appShareUrl: document.getElementById("appShareUrl").value.trim()
       });
       showToast("Settings saved without losing any data!");
-      renderApp();
+      safeRenderApp();
     }
 
     async function handleAdminPayoutAction(uid, pid, decision) {
       const res = await MoneyGoEngine.adminDecidePayout(uid, pid, decision);
       if (!res.ok) return showToast(res.error, true);
       showToast(`Payout ${res.status}`);
-      renderApp();
+      safeRenderApp();
     }
 
     async function handleRefreshRemoteWallets() {
@@ -2105,7 +2114,7 @@
       if (!rows) return showToast("Supabase not connected or RLS blocked read", true);
       MoneyGoEngine.remoteWallets = rows;
       showToast(`Loaded ${rows.length} wallet rows from Supabase`);
-      renderApp();
+      safeRenderApp();
     }
 
     async function handleRefreshAuditView() {
@@ -2113,7 +2122,7 @@
       if (!result || !Array.isArray(result.rows)) return showToast("Audit view ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല (Supabase / RLS പരിശോധിക്കുക)", true);
       MoneyGoEngine.remoteAuditRows = result.rows;
       showToast(`${result.source}-ൽ നിന്ന് ${result.rows.length} എൻട്രികൾ ലോഡ് ചെയ്തു`);
-      renderApp();
+      safeRenderApp();
     }
 
     function renderAuthView(root) {
@@ -2126,22 +2135,22 @@
             <div><div class="card-title" style="margin-bottom:2px;">MoneyGo Rewards</div><div class="muted">${t("appSubtitle")}</div></div>
           </div>
           <div class="tabs-row">
-            <button class="tab-toggle ${!isSignup ? "active" : ""}" onclick="MoneyGoEngine.authMode='login';renderApp();">${t("login")}</button>
-            <button class="tab-toggle ${isSignup ? "active" : ""}" onclick="MoneyGoEngine.authMode='signup';renderApp();">${t("signup")}</button>
+            <button type="button" class="tab-toggle ${!isSignup ? "active" : ""}" onclick="MoneyGoEngine.authMode='login';safeRenderApp();">${t("login")}</button>
+            <button type="button" class="tab-toggle ${isSignup ? "active" : ""}" onclick="MoneyGoEngine.authMode='signup';safeRenderApp();">${t("signup")}</button>
           </div>
           <p class="muted" style="margin-bottom:14px;">${isSignup ? t("signupDescNew") : t("signupDescLogin")}</p>
           <form onsubmit="handleAuthSubmit(event)">
             ${isSignup ? `
-              <div class="input-group"><label>${t("fullName")}</label><input class="input" id="authName" type="text" required value="${draft.name}" oninput="MoneyGoEngine.signupDraft.name=this.value" placeholder="Your name" /></div>
-              <div class="input-group"><label>${t("mobileNumber")}</label><input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" value="${draft.mobile}" oninput="MoneyGoEngine.signupDraft.mobile=this.value" placeholder="e.g. 9876543210" /></div>
+              <div class="input-group"><label>${t("fullName")}</label><input class="input" id="authName" type="text" required value="${escapeAttr(draft.name)}" oninput="MoneyGoEngine.signupDraft.name=this.value" placeholder="Your name" /></div>
+              <div class="input-group"><label>${t("mobileNumber")}</label><input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" value="${escapeAttr(draft.mobile)}" oninput="MoneyGoEngine.signupDraft.mobile=this.value" placeholder="e.g. 9876543210" /></div>
             ` : ""}
-            <div class="input-group"><label>${t("email")}</label><input class="input" id="authEmail" type="email" required value="${isSignup ? draft.email : ""}" oninput="if(MoneyGoEngine.authMode==='signup')MoneyGoEngine.signupDraft.email=this.value" placeholder="you@example.com" /></div>
+            <div class="input-group"><label>${t("email")}</label><input class="input" id="authEmail" type="email" required value="${isSignup ? escapeAttr(draft.email) : ""}" oninput="if(MoneyGoEngine.authMode==='signup')MoneyGoEngine.signupDraft.email=this.value" placeholder="you@example.com" /></div>
             <div class="input-group"><label>${t("password")}</label><input class="input" id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" /></div>
             ${isSignup ? `
-              <div class="input-group"><label>${t("refCodeOpt")}</label><input class="input" id="authRef" type="text" value="${draft.ref}" oninput="MoneyGoEngine.signupDraft.ref=this.value" placeholder="e.g. MGO1234" /></div>
+              <div class="input-group"><label>${t("refCodeOpt")}</label><input class="input" id="authRef" type="text" value="${escapeAttr(draft.ref)}" oninput="MoneyGoEngine.signupDraft.ref=this.value" placeholder="e.g. MGO1234" /></div>
               <div class="captcha-box">
-                <div class="captcha-code-row"><span class="captcha-challenge">${MoneyGoEngine.signupCaptchaCode}</span><button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.refreshSignupCaptcha()">↻ New</button></div>
-                <div class="input-group" style="margin-bottom:8px;"><label>Captcha Code</label><input class="input" id="authCaptchaInput" type="text" maxlength="8" value="${MoneyGoEngine.signupCaptchaInput}" oninput="MoneyGoEngine.signupCaptchaInput=this.value" placeholder="Enter captcha shown above" /></div>
+                <div class="captcha-code-row"><span class="captcha-challenge">${escapeAttr(MoneyGoEngine.signupCaptchaCode)}</span><button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.refreshSignupCaptcha()">↻ New</button></div>
+                <div class="input-group" style="margin-bottom:8px;"><label>Captcha Code</label><input class="input" id="authCaptchaInput" type="text" maxlength="8" value="${escapeAttr(MoneyGoEngine.signupCaptchaInput)}" oninput="MoneyGoEngine.signupCaptchaInput=this.value" placeholder="Enter captcha shown above" /></div>
                 <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;"><input type="checkbox" id="authHumanCb" ${MoneyGoEngine.signupHumanVerified ? "checked" : ""} onchange="MoneyGoEngine.signupHumanVerified=this.checked" style="width:17px;height:17px;accent-color:var(--accent);" /><span style="font-size:13px;font-weight:600;">Verify Human (I am not a robot)</span></label>
                 ${MoneyGoEngine.signupHumanVerified ? `<span class="badge">✅ Human & Captcha Verified</span>` : `<button type="button" class="btn btn-secondary" onclick="MoneyGoEngine.verifySignupHumanAndCaptcha()">Verify Human & Captcha</button>`}
               </div>
@@ -2170,51 +2179,51 @@
       const checkInMaxed = daysClaimed >= 7;
       const quoteText = getHourlyQuote(MoneyGoEngine.quoteOffset);
 
-      const surveysHtml = ActivityRotator.getActiveSurveys().map(s => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${s.title}</div><div class="muted">${s.sub} • <strong>+${s.coins} Coins</strong></div></div><button class="btn btn-primary btn-sm" onclick="ActivityRunner.openSurvey('${s.id}')">${t("startSurveyBtn")} +${s.coins}</button></div>`).join("");
-      const tasksHtml = ActivityRotator.getActiveTasks().map(tk => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${tk.title}</div><div class="muted">${tk.sub} • <strong>+${tk.coins} Coins</strong></div></div><button class="btn btn-primary btn-sm" onclick="ActivityRunner.openTask('${tk.id}')">${t("startTaskBtn")} +${tk.coins}</button></div>`).join("");
-      const gamesHtml = ActivityRotator.getActiveGames().map(gm => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${gm.title}</div><div class="muted">${gm.sub} • <strong>+${gm.coins} Coins</strong></div></div><button class="btn btn-primary btn-sm" onclick="ActivityRunner.openGame('${gm.id}')">${t("playGameBtn")} +${gm.coins}</button></div>`).join("");
+      const surveysHtml = ActivityRotator.getActiveSurveys().map(s => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${escapeAttr(s.title)}</div><div class="muted">${escapeAttr(s.sub)} • <strong>+${s.coins} Coins</strong></div></div><button type="button" class="btn btn-primary btn-sm" onclick="ActivityRunner.openSurvey('${s.id}')">${t("startSurveyBtn")} +${s.coins}</button></div>`).join("");
+      const tasksHtml = ActivityRotator.getActiveTasks().map(tk => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${escapeAttr(tk.title)}</div><div class="muted">${escapeAttr(tk.sub)} • <strong>+${tk.coins} Coins</strong></div></div><button type="button" class="btn btn-primary btn-sm" onclick="ActivityRunner.openTask('${tk.id}')">${t("startTaskBtn")} +${tk.coins}</button></div>`).join("");
+      const gamesHtml = ActivityRotator.getActiveGames().map(gm => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${escapeAttr(gm.title)}</div><div class="muted">${escapeAttr(gm.sub)} • <strong>+${gm.coins} Coins</strong></div></div><button type="button" class="btn btn-primary btn-sm" onclick="ActivityRunner.openGame('${gm.id}')">${t("playGameBtn")} +${gm.coins}</button></div>`).join("");
 
       const checkInActionHtml = checkInMaxed
-        ? `<button class="btn btn-primary" disabled>${t("sevenDaysDoneBtn")}</button>`
+        ? `<button type="button" class="btn btn-primary" disabled>${t("sevenDaysDoneBtn")}</button>`
         : (alreadyCheckedInToday
-          ? `<button class="btn btn-primary" disabled>${t("claimedTodayBtn")}</button>`
-          : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary" onclick="handleOpenCheckInAd()">${t("openCheckInAdBtn")}</button><button class="btn btn-primary" ${checkInAdOpenedToday ? "" : "disabled"} onclick="handleDailyCheckIn(this)">${t("claimCheckInBtn")} (${daysClaimed + 1}/7)</button></div>`);
+          ? `<button type="button" class="btn btn-primary" disabled>${t("claimedTodayBtn")}</button>`
+          : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" onclick="handleOpenCheckInAd()">${t("openCheckInAdBtn")}</button><button type="button" class="btn btn-primary" ${checkInAdOpenedToday ? "" : "disabled"} onclick="handleDailyCheckIn(this)">${t("claimCheckInBtn")} (${daysClaimed + 1}/7)</button></div>`);
 
       const adActionHtml = adsLeft === 0
-        ? `<button class="btn btn-primary" disabled>${t("dailyLimitReached")}</button>`
+        ? `<button type="button" class="btn btn-primary" disabled>${t("dailyLimitReached")}</button>`
         : (pendingAdNo > 0
-          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary" onclick="handleOpenDailyAd()">Open Ad #${pendingAdNo} Again</button><button class="btn btn-primary" onclick="handleWatchAd(this)">Claim +10 Coins</button></div>`
-          : `<button class="btn btn-primary" onclick="handleOpenDailyAd()">${t("watchAdBtn")} (${adsUsed + 1}/3) ${t("earnAdSuffix")}</button>`);
+          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" onclick="handleOpenDailyAd()">Open Ad #${pendingAdNo} Again</button><button type="button" class="btn btn-primary" onclick="handleWatchAd(this)">Claim +10 Coins</button></div>`
+          : `<button type="button" class="btn btn-primary" onclick="handleOpenDailyAd()">${t("watchAdBtn")} (${adsUsed + 1}/3) ${t("earnAdSuffix")}</button>`);
 
       root.innerHTML = `
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="card-title">${t("hiUser")} ${user.name}</div><div class="muted">100 Coins = ₹1.00 • ${t("minPayoutShort")} <strong style="color:var(--gold)">₹50</strong> • ${t("referralsLabel")} <strong style="color:var(--accent)">${refCount}</strong></div></div><span class="badge">${t("activeBadge")}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="card-title">${t("hiUser")} ${escapeAttr(user.name)}</div><div class="muted">100 Coins = ₹1.00 • ${t("minPayoutShort")} <strong style="color:var(--gold)">₹50</strong> • ${t("referralsLabel")} <strong style="color:var(--accent)">${refCount}</strong></div></div><span class="badge">${t("activeBadge")}</span></div>
           <div class="stat-grid"><div class="stat-box"><div class="muted">${t("coinBalance")}</div><div class="stat-val">🪙 ${user.coins}</div></div><div class="stat-box"><div class="muted">${t("estValue")}</div><div class="stat-val" style="color:var(--accent)">₹${(user.coins / 100).toFixed(2)}</div></div></div>
         </div>
         <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("checkInTitle")}</div><span class="badge badge-info">${t("checkInBadge")}</span></div><p class="muted" style="margin-bottom:10px;">${t("checkInDesc")} <strong>${daysClaimed}/7</strong>.</p>${checkInActionHtml}</div>
         <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("dailyAdsTitle")} (${adsUsed}/3)</div><span class="badge">${t("oneAdBadge")}</span></div><p class="muted" style="margin-bottom:10px;">${t("dailyAdsDesc")} <strong>${adsLeft}</strong>.</p>${adActionHtml}</div>
-        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("surveysTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge">${t("surveysBadge")}</span><button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("surveysDesc")}</p>${surveysHtml}</div>
-        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("tasksTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-info">${t("tasksBadge")}</span><button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("tasksDesc")}</p>${tasksHtml}</div>
-        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("gamesTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge">${t("gamesBadge")}</span><button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("gamesDesc")}</p>${gamesHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("surveysTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge">${t("surveysBadge")}</span><button type="button" class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("surveysDesc")}</p>${surveysHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("tasksTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-info">${t("tasksBadge")}</span><button type="button" class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("tasksDesc")}</p>${tasksHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("gamesTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge">${t("gamesBadge")}</span><button type="button" class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("gamesDesc")}</p>${gamesHtml}</div>
         <div class="ad-slot-box" id="banner300x250Slot"></div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("referEarnTitle")}</div><span class="badge">${t("rateBadge")}</span></div>
           <p class="muted" style="margin-bottom:10px;">${t("referDesc")}</p>
           <div class="task-item" style="margin-bottom:8px;"><div><div style="font-weight:700;font-size:13px;color:var(--accent);">${t("youGet150")}</div><div class="muted">${t("youGet150Sub")}</div></div><span class="badge">₹1.50</span></div>
           <div class="task-item" style="margin-bottom:10px;"><div><div style="font-weight:700;font-size:13px;color:var(--gold);">${t("signupRefer300")}</div><div class="muted">${t("signupRefer300Sub")}</div></div><span class="badge badge-info">₹3.00</span></div>
-          <div class="ref-box"><div><div class="muted" style="font-size:11px;">${t("yourRefCode")}</div><div class="ref-code">${user.myRef}</div></div><button class="btn btn-secondary btn-sm" onclick="copyText('${user.myRef}', 'Referral code copied')">${t("copyBtn")}</button></div>
+          <div class="ref-box"><div><div class="muted" style="font-size:11px;">${t("yourRefCode")}</div><div class="ref-code">${escapeAttr(user.myRef)}</div></div><button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${escapeAttr(user.myRef)}', 'Referral code copied')">${t("copyBtn")}</button></div>
           <p class="muted" style="font-size:12px;margin-bottom:10px;">${t("refRule1")}<br/>${t("refRule2")}</p>
-          <div class="share-actions"><button class="btn btn-primary" onclick="shareOnWhatsApp('${user.myRef}')">${t("waShare")}</button><button class="btn btn-secondary" onclick="shareInvite('${user.myRef}')">${t("shareInvite")}</button></div>
+          <div class="share-actions"><button type="button" class="btn btn-primary" onclick="shareOnWhatsApp('${escapeAttr(user.myRef)}')">${t("waShare")}</button><button type="button" class="btn btn-secondary" onclick="shareInvite('${escapeAttr(user.myRef)}')">${t("shareInvite")}</button></div>
         </div>
-        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("hourlyQuoteTitle")}</div><button class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.quoteOffset += 1; renderApp();">${t("nextQuote")}</button></div><div class="quote-box"><div style="font-size:13px;line-height:1.5;font-weight:600;">“${quoteText}”</div><div class="muted" style="font-size:11px;margin-top:6px;">${t("quoteAutoNote")}</div></div></div>
-        <div class="card"><div class="card-title">${t("offerwallTitle")}</div><p class="muted" style="margin-bottom:10px;">${t("offerwallDesc")}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('cpx')">CPX Research</button><button class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('bitlabs')">BitLabs</button></div></div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("hourlyQuoteTitle")}</div><button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.quoteOffset += 1; safeRenderApp();">${t("nextQuote")}</button></div><div class="quote-box"><div style="font-size:13px;line-height:1.5;font-weight:600;">“${escapeAttr(quoteText)}”</div><div class="muted" style="font-size:11px;margin-top:6px;">${t("quoteAutoNote")}</div></div></div>
+        <div class="card"><div class="card-title">${t("offerwallTitle")}</div><p class="muted" style="margin-bottom:10px;">${t("offerwallDesc")}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('cpx')">CPX Research</button><button type="button" class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('bitlabs')">BitLabs</button></div></div>
       `;
       AdsterraLoader.mountBanner("banner300x250Slot", ADSTERRA_BANNER_300X250);
     }
 
     function renderWalletTab(root, user) {
       const selectedCoins = Number(MoneyGoEngine.selectedPayoutCoins) || 5000;
-      const quickButtonsHtml = QUICK_PAYOUT_TIERS.map(tier => `<button type="button" class="quick-payout-btn ${selectedCoins === tier.coins ? "active" : ""}" onclick="selectQuickPayout(${tier.coins})">${tier.label}</button>`).join("");
+      const quickButtonsHtml = QUICK_PAYOUT_TIERS.map(tier => `<button type="button" class="quick-payout-btn ${selectedCoins === tier.coins ? "active" : ""}" onclick="selectQuickPayout(${tier.coins})">${escapeAttr(tier.label)}</button>`).join("");
 
       root.innerHTML = `
         <div class="card">
@@ -2235,7 +2244,7 @@
         </div>
         <div class="card">
           <div class="card-title">${t("payoutReqsTitle")} (${user.payouts.length})</div>
-          ${user.payouts.length === 0 ? `<p class="muted">${t("noPayouts")}</p>` : user.payouts.map(p => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">₹${p.inr} • ${p.method}</div><div class="muted">${p.destination} • ${p.time}</div></div><span class="badge ${p.status === "Rejected" ? "badge-danger" : "badge-info"}">${p.status}</span></div>`).join("")}
+          ${user.payouts.length === 0 ? `<p class="muted">${t("noPayouts")}</p>` : user.payouts.map(p => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">₹${escapeAttr(p.inr)} • ${escapeAttr(p.method)}</div><div class="muted">${escapeAttr(p.destination)} • ${escapeAttr(p.time)}</div></div><span class="badge ${p.status === "Rejected" ? "badge-danger" : "badge-info"}">${escapeAttr(p.status)}</span></div>`).join("")}
         </div>
       `;
     }
@@ -2248,8 +2257,8 @@
           <div class="user-box" style="margin-bottom:0;">
             <div class="user-box-header">
               <div>
-                <div style="font-weight:800;font-size:14px;">👤 ${user.name}</div>
-                <div class="muted">${user.email} • ID: ${user.uid}</div>
+                <div style="font-weight:800;font-size:14px;">👤 ${escapeAttr(user.name)}</div>
+                <div class="muted">${escapeAttr(user.email)} • ID: ${escapeAttr(user.uid)}</div>
               </div>
               <span class="badge">🪙 ${user.coins}</span>
             </div>
@@ -2277,11 +2286,11 @@
               <div class="task-item" style="flex-direction:column;align-items:stretch;gap:8px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <div>
-                    <div style="font-weight:700;font-size:13px;">${u.name} (${u.email})</div>
-                    <div class="muted">₹${p.inr} (${p.coins} Coins) • ${p.method}</div>
-                    <div class="muted">To: <strong>${p.destination}</strong> • ${p.time}</div>
+                    <div style="font-weight:700;font-size:13px;">${escapeAttr(u.name)} (${escapeAttr(u.email)})</div>
+                    <div class="muted">₹${escapeAttr(p.inr)} (${p.coins} Coins) • ${escapeAttr(p.method)}</div>
+                    <div class="muted">To: <strong>${escapeAttr(p.destination)}</strong> • ${escapeAttr(p.time)}</div>
                   </div>
-                  <span class="badge ${p.status === "Approved" ? "" : (p.status === "Rejected" ? "badge-danger" : "badge-info")}">${p.status}</span>
+                  <span class="badge ${p.status === "Approved" ? "" : (p.status === "Rejected" ? "badge-danger" : "badge-info")}">${escapeAttr(p.status)}</span>
                 </div>
                 ${!finalized ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="handleAdminPayoutAction('${u.uid}', '${p.id}', 'approve')">Approve</button><button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="handleAdminPayoutAction('${u.uid}', '${p.id}', 'reject')">Reject & Refund</button></div>` : ""}
               </div>
@@ -2318,8 +2327,8 @@
           <div class="user-box">
             <div class="user-box-header">
               <div>
-                <div style="font-weight:800;font-size:14px;">👤 ${u.name}</div>
-                <div class="muted">${u.email} • ID: ${u.uid} • Ref: ${u.myRef}</div>
+                <div style="font-weight:800;font-size:14px;">👤 ${escapeAttr(u.name)}</div>
+                <div class="muted">${escapeAttr(u.email)} • ID: ${escapeAttr(u.uid)} • Ref: ${escapeAttr(u.myRef)}</div>
               </div>
               <span class="badge">🪙 ${u.coins} (₹${(u.coins / 100).toFixed(2)})</span>
             </div>
@@ -2329,13 +2338,13 @@
       }).join("");
 
       const remoteHtml = Array.isArray(MoneyGoEngine.remoteWallets)
-        ? `<div class="code-box">${JSON.stringify(MoneyGoEngine.remoteWallets, null, 2)}</div>`
+        ? `<div class="code-box">${escapeAttr(JSON.stringify(MoneyGoEngine.remoteWallets, null, 2))}</div>`
         : `<p class="muted" style="margin-top:8px;">Tap Refresh to load wallets from Supabase.</p>`;
 
       root.innerHTML = `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div class="card-title">👑 Admin Overview</div><div class="muted">Visible only to <strong>${ADMIN_EMAIL}</strong></div></div>
+            <div><div class="card-title">👑 Admin Overview</div><div class="muted">Visible only to <strong>${escapeAttr(ADMIN_EMAIL)}</strong></div></div>
             <span class="badge badge-info">${allUsers.length} Users</span>
           </div>
         </div>
@@ -2347,7 +2356,7 @@
           </div>
           <div class="input-group" style="margin-bottom:12px;">
             <label>Filter Categories Across All User Boxes</label>
-            <select onchange="MoneyGoEngine.auditSourceFilter=this.value;renderApp();">
+            <select onchange="MoneyGoEngine.auditSourceFilter=this.value;safeRenderApp();">
               <option value="all" ${selectedSource === "all" ? "selected" : ""}>All Categories</option>
               <option value="check_in" ${selectedSource === "check_in" ? "selected" : ""}>📅 Daily Check-In</option>
               <option value="daily_ad" ${selectedSource === "daily_ad" ? "selected" : ""}>📺 Daily Ads</option>
@@ -2386,8 +2395,8 @@
         <div class="card">
           <div class="card-title">🛟 Help & Support</div>
           <p class="muted" style="margin-bottom:10px;">Need help with payouts, referrals, your account, or anything else? Reach out via email.</p>
-          <p class="muted" style="margin-bottom:10px;">Support Email: <strong>${SUPPORT_EMAIL}</strong></p>
-          <a class="btn btn-primary" style="text-align:center;text-decoration:none;display:inline-block;" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`MoneyGo Support — ${user.uid}`)}">✉️ Email Support</a>
+          <p class="muted" style="margin-bottom:10px;">Support Email: <strong>${escapeAttr(SUPPORT_EMAIL)}</strong></p>
+          <a class="btn btn-primary" style="text-align:center;text-decoration:none;display:inline-block;" href="mailto:${escapeAttr(SUPPORT_EMAIL)}?subject=${encodeURIComponent(`MoneyGo Support — ${user.uid}`)}">✉️ Email Support</a>
         </div>
       `;
 
@@ -2425,38 +2434,38 @@ create table if not exists public.payout_requests (
         <div class="card">
           <div class="card-title">${t("bridgeTitle")}</div>
           <form onsubmit="handleSaveBridge(event)">
-            <div class="input-group"><label>${t("appShareInputLabel")}</label><input class="input" id="appShareUrl" type="url" value="${cfg.appShareUrl || ""}" placeholder="https://adheebksr1.github.io/MoneyGo/" /></div>
-            <div class="input-group"><label>Supabase Project URL</label><input class="input" id="sbUrl" type="url" value="${cfg.supabaseUrl || ""}" placeholder="https://xxxx.supabase.co" /></div>
-            <div class="input-group"><label>Supabase Anon / Publishable Key</label><input class="input" id="sbKey" type="text" value="${cfg.supabaseAnonKey || ""}" placeholder="sb_publishable_... or eyJ..." /></div>
-            <div class="input-group"><label>Offerwall App ID (CPX / BitLabs)</label><input class="input" id="owAppId" type="text" value="${cfg.offerwallAppId || ""}" placeholder="Your App ID" /></div>
+            <div class="input-group"><label>${t("appShareInputLabel")}</label><input class="input" id="appShareUrl" type="url" value="${escapeAttr(cfg.appShareUrl || "")}" placeholder="https://adheebksr1.github.io/MoneyGo/" /></div>
+            <div class="input-group"><label>Supabase Project URL</label><input class="input" id="sbUrl" type="url" value="${escapeAttr(cfg.supabaseUrl || "")}" placeholder="https://xxxx.supabase.co" /></div>
+            <div class="input-group"><label>Supabase Anon / Publishable Key</label><input class="input" id="sbKey" type="text" value="${escapeAttr(cfg.supabaseAnonKey || "")}" placeholder="sb_publishable_... or eyJ..." /></div>
+            <div class="input-group"><label>Offerwall App ID (CPX / BitLabs)</label><input class="input" id="owAppId" type="text" value="${escapeAttr(cfg.offerwallAppId || "")}" placeholder="Your App ID" /></div>
             <button class="btn btn-primary" type="submit">${t("saveSettingsBtn")}</button>
           </form>
-          <div style="margin-top:14px;"><div class="muted"><strong>${t("postbackLabel")}</strong></div><div class="code-box">${BackendBridge.getPostbackTemplate()}</div></div>
-          <div style="margin-top:12px;"><div class="muted"><strong>${t("schemaLabel")}</strong></div><div class="code-box">${sqlSchema}</div></div>
+          <div style="margin-top:14px;"><div class="muted"><strong>${t("postbackLabel")}</strong></div><div class="code-box">${escapeAttr(BackendBridge.getPostbackTemplate())}</div></div>
+          <div style="margin-top:12px;"><div class="muted"><strong>${t("schemaLabel")}</strong></div><div class="code-box">${escapeAttr(sqlSchema)}</div></div>
         </div>
       ` : "";
 
       root.innerHTML = `
         <div class="card">
           <div class="card-title">${t("accShieldTitle")}</div>
-          <p class="muted">User ID: <strong>${user.uid}</strong></p>
-          <p class="muted">Email: <strong>${user.email}</strong></p>
-          ${user.mobile ? `<p class="muted">Mobile: <strong>${user.mobile}</strong></p>` : ""}
-          <p class="muted">${t("myRefLabel")} <strong style="color:var(--gold)">${user.myRef}</strong></p>
+          <p class="muted">User ID: <strong>${escapeAttr(user.uid)}</strong></p>
+          <p class="muted">Email: <strong>${escapeAttr(user.email)}</strong></p>
+          ${user.mobile ? `<p class="muted">Mobile: <strong>${escapeAttr(user.mobile)}</strong></p>` : ""}
+          <p class="muted">${t("myRefLabel")} <strong style="color:var(--gold)">${escapeAttr(user.myRef)}</strong></p>
           <p class="muted">${t("totalRefLabel")} <strong>${Number(user.referralCount) || 0}</strong></p>
-          <p class="muted">${t("fpLabel")} <strong>${user.deviceFp}</strong></p>
+          <p class="muted">${t("fpLabel")} <strong>${escapeAttr(user.deviceFp)}</strong></p>
           <p class="muted" style="margin-top:6px;"><span class="badge">${t("shieldActive")}</span></p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button class="btn btn-secondary" onclick="ActivityRunner.openPrivacy(null)">🔒 Privacy Policy</button><button class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">📜 Terms & Conditions</button></div>
-          <button class="btn btn-secondary" style="margin-top:8px;" onclick="ActivityRunner.openAbout()">${t("aboutUsBtn")}</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button class="btn btn-secondary" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button><button class="btn btn-danger-text" onclick="handleDeleteAccount()">${t("deleteAccBtn")}</button></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.openPrivacy(null)">🔒 Privacy Policy</button><button type="button" class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">📜 Terms & Conditions</button></div>
+          <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="ActivityRunner.openAbout()">${t("aboutUsBtn")}</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button type="button" class="btn btn-secondary" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button><button type="button" class="btn btn-danger-text" onclick="handleDeleteAccount()">${t("deleteAccBtn")}</button></div>
         </div>
         <div class="ad-slot-box" id="banner320x50Slot"></div>
         ${supportCardHtml}
         <div class="card">
           <div class="card-title">${t("appLinkTitle")}</div>
           <p class="muted" style="margin-bottom:10px;">${t("appLinkDesc")}</p>
-          <div class="code-box" style="margin-bottom:10px;">${activeLink || t("noLinkYet")}</div>
-          <div class="share-actions"><button class="btn btn-primary" onclick="openAppDownloadLink()">${t("openDownloadBtn")}</button><button class="btn btn-secondary" onclick="shareAppLink()">${t("shareAppLinkBtn")}</button></div>
+          <div class="code-box" style="margin-bottom:10px;">${escapeAttr(activeLink || t("noLinkYet"))}</div>
+          <div class="share-actions"><button type="button" class="btn btn-primary" onclick="openAppDownloadLink()">${t("openDownloadBtn")}</button><button type="button" class="btn btn-secondary" onclick="shareAppLink()">${t("shareAppLinkBtn")}</button></div>
         </div>
         ${adminSettingsCard}
       `;
@@ -2472,29 +2481,52 @@ create table if not exists public.payout_requests (
       const headerCoins = document.getElementById("headerCoins");
       const user = MoneyGoEngine.getSessionUser();
 
+      if (!root) return;
+
       if (!user) {
-        nav.style.display = "none";
+        if (nav) {
+          nav.style.display = "none";
+          nav.classList.remove("admin-nav");
+        }
         if (adminBtn) adminBtn.style.display = "none";
-        nav.classList.remove("admin-nav");
-        headerCoins.textContent = "🪙 0";
+        if (headerCoins) headerCoins.textContent = "🪙 0";
         renderAuthView(root);
         return;
       }
 
       const adminActive = isAdminUser(user);
-      nav.style.display = "grid";
-      nav.classList.toggle("admin-nav", adminActive);
+      if (nav) {
+        nav.style.display = "grid";
+        nav.classList.toggle("admin-nav", adminActive);
+      }
       if (adminBtn) adminBtn.style.display = adminActive ? "flex" : "none";
       if (!adminActive && MoneyGoEngine.currentTab === "admin") MoneyGoEngine.currentTab = "earn";
 
       document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === MoneyGoEngine.currentTab));
-      headerCoins.textContent = `🪙 ${user.coins}`;
+      if (headerCoins) headerCoins.textContent = `🪙 ${user.coins}`;
 
       if (MoneyGoEngine.currentTab === "wallet") renderWalletTab(root, user);
       else if (MoneyGoEngine.currentTab === "history") renderHistoryTab(root, user);
       else if (MoneyGoEngine.currentTab === "profile") renderProfileTab(root, user);
       else if (MoneyGoEngine.currentTab === "admin" && adminActive) renderAdminTab(root, user);
       else renderEarnTab(root, user);
+    }
+
+    function safeRenderApp() {
+      try {
+        renderApp();
+      } catch (err) {
+        const root = document.getElementById("appRoot");
+        if (root) {
+          root.innerHTML = `
+            <div class="card">
+              <div class="card-title" style="color:var(--danger);">Display Error</div>
+              <p class="muted" style="margin-bottom:10px;">${escapeAttr(err && err.message ? err.message : "Unexpected rendering issue.")}</p>
+              <button type="button" class="btn btn-primary" onclick="localStorage.clear();location.reload();">Reset App Data & Reload</button>
+            </div>
+          `;
+        }
+      }
     }
 
     let deferredPrompt = null;
@@ -2505,18 +2537,21 @@ create table if not exists public.payout_requests (
       if (btn) btn.style.display = "inline-block";
     });
 
-    document.getElementById("installAppBtn").addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("installAppBtn").style.display = "none";
-    });
+    const installBtnEl = document.getElementById("installAppBtn");
+    if (installBtnEl) {
+      installBtnEl.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtnEl.style.display = "none";
+      });
+    }
 
     const initialLang = getCurrentLang();
     document.documentElement.lang = initialLang;
     document.documentElement.dir = initialLang === "ar" ? "rtl" : "ltr";
-    renderApp();
+    safeRenderApp();
   </script>
 </body>
 </html>
