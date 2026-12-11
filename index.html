@@ -161,6 +161,50 @@
       margin-bottom: 14px;
     }
 
+    .user-box {
+      background: var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .user-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-group {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .cat-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cat-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
     .card-title {
       font-size: 15px;
       font-weight: 700;
@@ -379,11 +423,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .task-item:last-child {
@@ -690,7 +734,6 @@
       src: "https://bicea.org/22/bed6bb53445aa0660d9f1323a7e571fd"
     };
 
-    // Optional: Paste your Supabase Project URL and Publishable/Anon Key below so every visitor automatically uses them
     const DEFAULT_SUPABASE_URL = "https://tdmfhzmwksedrpdqwixv.supabase.co";
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_Qpkml_Bfh94cgt3deouA3A_UpWkvXMN";
     const DEFAULT_APP_SHARE_URL = "https://adheebksr1.github.io/MoneyGo/";
@@ -702,6 +745,19 @@
       ROTATION: "moneygo_rotation_v1"
     };
 
+    const CATEGORY_META = {
+      check_in: { label: "📅 Daily Check-In" },
+      daily_ad: { label: "📺 Daily Ads" },
+      survey: { label: "📝 Surveys" },
+      task: { label: "⚡ Tasks" },
+      game: { label: "🎮 Games" },
+      referral_bonus: { label: "🎁 Referral & Signup" },
+      payout: { label: "💳 Wallet / Payout" },
+      other: { label: "📌 Other" }
+    };
+
+    const CATEGORY_ORDER = ["check_in", "daily_ad", "survey", "task", "game", "referral_bonus", "payout", "other"];
+
     const ENGLISH_QUOTES = [
       "Small steps every day build big results. Complete one task today!",
       "Consistency is your strongest advantage — keep moving forward.",
@@ -712,244 +768,40 @@
     ];
 
     const SURVEY_POOL = [
-      {
-        id: "surv_1",
-        title: "Shopping & Brand Poll",
-        sub: "Answer 2 quick questions to complete",
-        coins: 25,
-        q1: "How often do you shop online?",
-        o1: ["Weekly", "Monthly", "Occasionally"],
-        q2: "What matters most when buying?",
-        o2: ["Price & Offers", "Quality & Reviews", "Fast Delivery"]
-      },
-      {
-        id: "surv_2",
-        title: "Mobile & App Usage Survey",
-        sub: "Share your daily app preferences",
-        coins: 35,
-        q1: "Which category do you open most on your phone?",
-        o1: ["Messaging & Social", "Games & Entertainment", "Utilities & Learning"],
-        q2: "Preferred screen mode?",
-        o2: ["Dark Mode", "Light Mode", "Auto"]
-      },
-      {
-        id: "surv_3",
-        title: "Weekend Entertainment Survey",
-        sub: "Short opinion survey on games & media",
-        coins: 50,
-        q1: "How do you usually unwind on weekends?",
-        o1: ["Mini Games & Puzzles", "Videos & Shows", "Outdoor / Sports"],
-        q2: "Ideal quick session length?",
-        o2: ["5–10 mins", "15–30 mins", "30+ mins"]
-      },
-      {
-        id: "surv_4",
-        title: "Digital Payments & Offers Poll",
-        sub: "Quick feedback on cashbacks & rewards",
-        coins: 30,
-        q1: "Which reward format do you prefer?",
-        o1: ["Instant UPI / Cashback", "Gift Vouchers", "Gaming Credits"],
-        q2: "Do you check reward rules before redeeming?",
-        o2: ["Always", "Sometimes", "Rarely"]
-      },
-      {
-        id: "surv_5",
-        title: "Daily Routine & Productivity Survey",
-        sub: "2 quick questions on daily habits",
-        coins: 40,
-        q1: "When is your most active time of day?",
-        o1: ["Morning", "Afternoon", "Evening / Night"],
-        q2: "How do you track daily goals?",
-        o2: ["Phone Notes / Apps", "Mental Checklist", "Written Diary"]
-      },
-      {
-        id: "surv_6",
-        title: "Content & Short Video Poll",
-        sub: "Share what content keeps you engaged",
-        coins: 45,
-        q1: "What type of short content do you watch most?",
-        o1: ["Tech & Tips", "Entertainment & Drama", "Sports & News"],
-        q2: "Preferred video length?",
-        o2: ["Under 1 min", "1–5 mins", "5+ mins"]
-      },
-      {
-        id: "surv_7",
-        title: "Travel & Commute Habits Poll",
-        sub: "Quick survey on daily travel & trips",
-        coins: 35,
-        q1: "How do you usually travel short distances?",
-        o1: ["Bike / Scooter / Car", "Public Bus / Train", "Walking / Cycle"],
-        q2: "What helps most during travel?",
-        o2: ["Music / Podcasts", "Maps & Live Traffic", "Quick Games"]
-      },
-      {
-        id: "surv_8",
-        title: "Food Delivery & Dining Survey",
-        sub: "Share your food ordering preferences",
-        coins: 40,
-        q1: "How often do you order food or dine out?",
-        o1: ["Once a week", "2–3 times a month", "Rarely"],
-        q2: "What influences your choice most?",
-        o2: ["Combo Discounts", "Taste & Ratings", "Delivery Speed"]
-      },
-      {
-        id: "surv_9",
-        title: "Learning & Skill Building Poll",
-        sub: "Quick feedback on online learning",
-        coins: 45,
-        q1: "How do you prefer learning new skills?",
-        o1: ["Short Video Tutorials", "Hands-on Practice", "Quick Guides & Articles"],
-        q2: "Best time to learn something new?",
-        o2: ["Early Morning", "Evening", "Weekends"]
-      }
+      { id: "surv_1", title: "Shopping & Brand Poll", sub: "Answer 2 quick questions to complete", coins: 25, q1: "How often do you shop online?", o1: ["Weekly", "Monthly", "Occasionally"], q2: "What matters most when buying?", o2: ["Price & Offers", "Quality & Reviews", "Fast Delivery"] },
+      { id: "surv_2", title: "Mobile & App Usage Survey", sub: "Share your daily app preferences", coins: 35, q1: "Which category do you open most on your phone?", o1: ["Messaging & Social", "Games & Entertainment", "Utilities & Learning"], q2: "Preferred screen mode?", o2: ["Dark Mode", "Light Mode", "Auto"] },
+      { id: "surv_3", title: "Weekend Entertainment Survey", sub: "Short opinion survey on games & media", coins: 50, q1: "How do you usually unwind on weekends?", o1: ["Mini Games & Puzzles", "Videos & Shows", "Outdoor / Sports"], q2: "Ideal quick session length?", o2: ["5–10 mins", "15–30 mins", "30+ mins"] },
+      { id: "surv_4", title: "Digital Payments & Offers Poll", sub: "Quick feedback on cashbacks & rewards", coins: 30, q1: "Which reward format do you prefer?", o1: ["Instant UPI / Cashback", "Gift Vouchers", "Gaming Credits"], q2: "Do you check reward rules before redeeming?", o2: ["Always", "Sometimes", "Rarely"] },
+      { id: "surv_5", title: "Daily Routine & Productivity Survey", sub: "2 quick questions on daily habits", coins: 40, q1: "When is your most active time of day?", o1: ["Morning", "Afternoon", "Evening / Night"], q2: "How do you track daily goals?", o2: ["Phone Notes / Apps", "Mental Checklist", "Written Diary"] },
+      { id: "surv_6", title: "Content & Short Video Poll", sub: "Share what content keeps you engaged", coins: 45, q1: "What type of short content do you watch most?", o1: ["Tech & Tips", "Entertainment & Drama", "Sports & News"], q2: "Preferred video length?", o2: ["Under 1 min", "1–5 mins", "5+ mins"] },
+      { id: "surv_7", title: "Travel & Commute Habits Poll", sub: "Quick survey on daily travel & trips", coins: 35, q1: "How do you usually travel short distances?", o1: ["Bike / Scooter / Car", "Public Bus / Train", "Walking / Cycle"], q2: "What helps most during travel?", o2: ["Music / Podcasts", "Maps & Live Traffic", "Quick Games"] },
+      { id: "surv_8", title: "Food Delivery & Dining Survey", sub: "Share your food ordering preferences", coins: 40, q1: "How often do you order food or dine out?", o1: ["Once a week", "2–3 times a month", "Rarely"], q2: "What influences your choice most?", o2: ["Combo Discounts", "Taste & Ratings", "Delivery Speed"] },
+      { id: "surv_9", title: "Learning & Skill Building Poll", sub: "Quick feedback on online learning", coins: 45, q1: "How do you prefer learning new skills?", o1: ["Short Video Tutorials", "Hands-on Practice", "Quick Guides & Articles"], q2: "Best time to learn something new?", o2: ["Early Morning", "Evening", "Weekends"] }
     ];
 
     const TASK_POOL = [
-      {
-        id: "captcha_task_1",
-        isCaptchaTask: true,
-        title: "Captcha Verification Task",
-        sub: "Solve captcha real → Watch ad → Claim coins",
-        coins: 35
-      },
-      {
-        id: "task_1",
-        title: "Explore App Features",
-        sub: "Check Wallet & History tabs and confirm",
-        coins: 30,
-        confirmText: "I checked the Wallet & History sections and reviewed my balance."
-      },
-      {
-        id: "task_2",
-        title: "Share Referral Code",
-        sub: "Copy or share your invite code and confirm",
-        coins: 45,
-        confirmText: "I copied or shared my referral code with friends."
-      },
-      {
-        id: "task_3",
-        title: "Profile & Link Check",
-        sub: "Review your profile details & security shield",
-        coins: 60,
-        confirmText: "I reviewed my profile details, device shield, and link status."
-      },
-      {
-        id: "task_4",
-        title: "Payout Rule Verification",
-        sub: "Check minimum payout (5,000 Coins = ₹50) & 24h rule",
-        coins: 35,
-        confirmText: "I reviewed the minimum withdrawal rule and 24-hour credit policy."
-      },
-      {
-        id: "task_5",
-        title: "Ledger Integrity Check",
-        sub: "Inspect your SHA-256 coin ledger entries in History",
-        coins: 40,
-        confirmText: "I inspected my transaction ledger and integrity seals in History."
-      },
-      {
-        id: "task_6",
-        title: "Language & Display Check",
-        sub: "Test language selector & interface layout",
-        coins: 25,
-        confirmText: "I checked the language switcher and display settings."
-      },
-      {
-        id: "task_7",
-        title: "Daily Check-In Progress Review",
-        sub: "Check your 7-day check-in tracker and confirm",
-        coins: 30,
-        confirmText: "I checked my daily check-in progress and rules."
-      },
-      {
-        id: "task_8",
-        title: "Policy & About Us Review",
-        sub: "Open About Us or Terms & Conditions in Profile",
-        coins: 35,
-        confirmText: "I reviewed the About Us and policy information in Profile."
-      },
-      {
-        id: "task_9",
-        title: "App Share Link Check",
-        sub: "Check the App Download / Share Link card in Profile",
-        coins: 40,
-        confirmText: "I checked the App Download / Share Link section in Profile."
-      }
+      { id: "captcha_task_1", isCaptchaTask: true, title: "Captcha Verification Task", sub: "Solve captcha real → Watch ad → Claim coins", coins: 35 },
+      { id: "task_1", title: "Explore App Features", sub: "Check Wallet & History tabs and confirm", coins: 30, confirmText: "I checked the Wallet & History sections and reviewed my balance." },
+      { id: "task_2", title: "Share Referral Code", sub: "Copy or share your invite code and confirm", coins: 45, confirmText: "I copied or shared my referral code with friends." },
+      { id: "task_3", title: "Profile & Link Check", sub: "Review your profile details & security shield", coins: 60, confirmText: "I reviewed my profile details, device shield, and link status." },
+      { id: "task_4", title: "Payout Rule Verification", sub: "Check minimum payout (5,000 Coins = ₹50) & 24h rule", coins: 35, confirmText: "I reviewed the minimum withdrawal rule and 24-hour credit policy." },
+      { id: "task_5", title: "Ledger Integrity Check", sub: "Inspect your SHA-256 coin ledger entries in History", coins: 40, confirmText: "I inspected my transaction ledger and integrity seals in History." },
+      { id: "task_6", title: "Language & Display Check", sub: "Test language selector & interface layout", coins: 25, confirmText: "I checked the language switcher and display settings." },
+      { id: "task_7", title: "Daily Check-In Progress Review", sub: "Check your 7-day check-in tracker and confirm", coins: 30, confirmText: "I checked my daily check-in progress and rules." },
+      { id: "task_8", title: "Policy & About Us Review", sub: "Open About Us or Terms & Conditions in Profile", coins: 35, confirmText: "I reviewed the About Us and policy information in Profile." },
+      { id: "task_9", title: "App Share Link Check", sub: "Check the App Download / Share Link card in Profile", coins: 40, confirmText: "I checked the App Download / Share Link section in Profile." }
     ];
 
     const GAME_POOL = [
-      {
-        id: "gz_1",
-        title: "Gamezop: Stack & Tap",
-        sub: "Launch game, play for 8s, then complete claim",
-        coins: 35,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_2",
-        title: "Gamezop: Speed Puzzle",
-        sub: "Launch puzzle, play for 8s, then complete claim",
-        coins: 50,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_3",
-        title: "Gamezop: Runner Dash",
-        sub: "Launch runner game, play for 8s, then complete claim",
-        coins: 60,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_4",
-        title: "Gamezop: Reflex Arena",
-        sub: "Launch arena game, play for 8s, then complete claim",
-        coins: 40,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_5",
-        title: "Gamezop: Mind Match",
-        sub: "Launch match game, play for 8s, then complete claim",
-        coins: 45,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_6",
-        title: "Gamezop: Arcade Rush",
-        sub: "Launch arcade game, play for 8s, then complete claim",
-        coins: 55,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_7",
-        title: "Gamezop: Brick Breaker",
-        sub: "Launch arcade game, play for 8s, then complete claim",
-        coins: 45,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_8",
-        title: "Gamezop: Color Switch",
-        sub: "Launch reflex game, play for 8s, then complete claim",
-        coins: 50,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      },
-      {
-        id: "gz_9",
-        title: "Gamezop: Tower Builder",
-        sub: "Launch timing game, play for 8s, then complete claim",
-        coins: 40,
-        url: "https://www.gamezop.com/",
-        secondsRequired: 8
-      }
+      { id: "gz_1", title: "Gamezop: Stack & Tap", sub: "Launch game, play for 8s, then complete claim", coins: 35, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_2", title: "Gamezop: Speed Puzzle", sub: "Launch puzzle, play for 8s, then complete claim", coins: 50, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_3", title: "Gamezop: Runner Dash", sub: "Launch runner game, play for 8s, then complete claim", coins: 60, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_4", title: "Gamezop: Reflex Arena", sub: "Launch arena game, play for 8s, then complete claim", coins: 40, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_5", title: "Gamezop: Mind Match", sub: "Launch match game, play for 8s, then complete claim", coins: 45, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_6", title: "Gamezop: Arcade Rush", sub: "Launch arcade game, play for 8s, then complete claim", coins: 55, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_7", title: "Gamezop: Brick Breaker", sub: "Launch arcade game, play for 8s, then complete claim", coins: 45, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_8", title: "Gamezop: Color Switch", sub: "Launch reflex game, play for 8s, then complete claim", coins: 50, url: "https://www.gamezop.com/", secondsRequired: 8 },
+      { id: "gz_9", title: "Gamezop: Tower Builder", sub: "Launch timing game, play for 8s, then complete claim", coins: 40, url: "https://www.gamezop.com/", secondsRequired: 8 }
     ];
 
     const QUICK_PAYOUT_TIERS = [
@@ -968,6 +820,69 @@
         out += chars[Math.floor(Math.random() * chars.length)];
       }
       return out;
+    }
+
+    function detectCategoryKey(item) {
+      if (item && item.source_type && CATEGORY_META[item.source_type]) return item.source_type;
+      const titleLower = String((item && (item.title || item.reason)) || "").toLowerCase();
+      if (titleLower.includes("check-in")) return "check_in";
+      if (titleLower.includes("ad")) return "daily_ad";
+      if (titleLower.includes("survey")) return "survey";
+      if (titleLower.includes("task")) return "task";
+      if (titleLower.includes("game")) return "game";
+      if (titleLower.includes("refer") || titleLower.includes("signup")) return "referral_bonus";
+      if (titleLower.includes("payout")) return "payout";
+      return "other";
+    }
+
+    function groupEntriesByCategory(entries) {
+      const grouped = {};
+      CATEGORY_ORDER.forEach(k => { grouped[k] = []; });
+      (Array.isArray(entries) ? entries : []).forEach(entry => {
+        const cat = detectCategoryKey(entry);
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(entry);
+      });
+      return grouped;
+    }
+
+    function renderCategoryBoxesHtml(entries, emptyText = "No entries yet.") {
+      const grouped = groupEntriesByCategory(entries);
+      const activeCats = CATEGORY_ORDER.filter(cat => grouped[cat] && grouped[cat].length > 0);
+      if (activeCats.length === 0) {
+        return `<p class="muted">${emptyText}</p>`;
+      }
+      return activeCats.map(cat => {
+        const list = grouped[cat];
+        const netCoins = list.reduce((sum, item) => sum + (Number(item.coins ?? item.delta_coins) || 0), 0);
+        const meta = CATEGORY_META[cat] || CATEGORY_META.other;
+        const rowsHtml = list.map(item => {
+          const c = Number(item.coins ?? item.delta_coins) || 0;
+          const title = item.title || item.reason || "Entry";
+          const sub = [item.time || (item.created_at ? new Date(item.created_at).toLocaleString() : ""), item.seal ? `Seal: ${item.seal}` : ""].filter(Boolean).join(" • ");
+          return `
+            <div class="task-item">
+              <div>
+                <div style="font-weight:700;font-size:13px;">${title}</div>
+                ${sub ? `<div class="muted">${sub}</div>` : ""}
+              </div>
+              <div style="font-weight:800;color:${c >= 0 ? "var(--accent)" : "var(--danger)"}">
+                ${c >= 0 ? "+" : ""}${c}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="cat-group">
+            <div class="cat-group-head">
+              <div class="cat-group-title">${meta.label} (${list.length})</div>
+              <span class="badge ${netCoins >= 0 ? "" : "badge-danger"}">${netCoins >= 0 ? "+" : ""}${netCoins} Coins</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join("");
     }
 
     const ActivityRotator = {
@@ -1006,30 +921,17 @@
         }
         return result;
       },
-      getActiveSurveys() {
-        return this.pickRotatingSlice(SURVEY_POOL, "survey", 3);
-      },
-      getActiveTasks() {
-        return this.pickRotatingSlice(TASK_POOL, "task", 3);
-      },
-      getActiveGames() {
-        return this.pickRotatingSlice(GAME_POOL, "game", 3);
-      },
+      getActiveSurveys() { return this.pickRotatingSlice(SURVEY_POOL, "survey", 3); },
+      getActiveTasks() { return this.pickRotatingSlice(TASK_POOL, "task", 3); },
+      getActiveGames() { return this.pickRotatingSlice(GAME_POOL, "game", 3); },
       onItemCompleted(itemId) {
         const st = this.getState();
         const nextIds = st.completedIds.includes(itemId) ? st.completedIds : [...st.completedIds, itemId];
-        this.saveState({
-          ...st,
-          completedShift: st.completedShift + 1,
-          completedIds: nextIds
-        });
+        this.saveState({ ...st, completedShift: st.completedShift + 1, completedIds: nextIds });
       },
       rotateNow() {
         const st = this.getState();
-        this.saveState({
-          ...st,
-          manualShift: st.manualShift + 1
-        });
+        this.saveState({ ...st, manualShift: st.manualShift + 1 });
       }
     };
 
@@ -1055,130 +957,35 @@
 
     const ABOUT_US_HTML = `
       <h3>ℹ️ ABOUT US — MONEYGO</h3>
-
       <h4>1. Our Mission & Vision</h4>
       <p>MoneyGo is designed to make everyday digital engagement simple, transparent, and rewarding. We bring together short opinion surveys, quick in-app tasks, daily check-ins, advertisements, micro games, and friend referrals inside a clean mobile-first web experience.</p>
-      <p>Our goal is to maintain clear reward rules, fair participation limits, and dependable tracking so genuine users can enjoy a smooth experience from earning coins to requesting payouts.</p>
-
       <h4>2. How Coins & Rewards Work</h4>
       <p>Users earn promotional virtual coins by completing eligible activities across the Earn tab. Under current Platform rules, the reference conversion rate is <strong>100 Coins = ₹1.00</strong>.</p>
-      <p>Virtual coins represent platform engagement points within MoneyGo and are converted only when a valid redemption request meets all Platform rules and integrity checks.</p>
-
       <h4>3. Daily Check-Ins, Ads & Rotating Activities</h4>
-      <p><strong>Daily Check-In:</strong> Eligible for up to <strong>7 days</strong> (+10 Coins per valid daily check-in, once per calendar day).</p>
-      <p><strong>Daily Advertisements:</strong> Limited to a maximum of <strong>3 advertisements per day</strong> (+10 Coins per completed ad, up to +30 Coins daily).</p>
-      <p><strong>Micro Surveys, Micro Tasks & Gamezop Micro Games:</strong> Activities rotate dynamically over time and upon completion so users regularly see fresh options to explore.</p>
-
-      <h4>4. Referral Program & Fair Play</h4>
-      <p>New users can receive a <strong>+200 Coins</strong> signup bonus and an additional <strong>+100 Coins</strong> referral bonus when signing up with a valid referral code (up to 300 Coins combined), while inviters earn <strong>+150 Coins</strong> per valid referred user.</p>
-      <p>To keep rewards fair and sustainable for everyone, self-referrals, duplicate accounts, same-device/network abuse, automated bots, scripts, or tampering are strictly prohibited.</p>
-
-      <h4>5. Payouts & 24-Hour Processing</h4>
-      <p>The minimum payout threshold is <strong>5,000 Coins (₹50.00)</strong>. Users can select supported payout options such as UPI, gift vouchers, or supported payment channels and enter accurate destination details.</p>
-      <p>Once submitted and verified, payout requests are processed with a target credit window of <strong>within 24 hours</strong>, subject to verification checks, payment gateway processing, and maintenance windows.</p>
-
-      <h4>6. Security, Integrity & Multi-Language Experience</h4>
-      <p>MoneyGo uses layered safeguards including SHA-256 ledger integrity seals, double-tap/concurrency locks, anti-bot checks, and cloud database synchronization via Supabase alongside browser local storage.</p>
-      <p>The interface also supports multiple languages (including English, Malayalam, Hindi, Arabic, Spanish, and French) so users can navigate comfortably in their preferred language.</p>
-
-      <h4>7. Third-Party Partners & Services</h4>
-      <p>MoneyGo may connect users to third-party offerwalls, survey providers, advertising networks, and mini-game partners such as Gamezop. External services operate under their own terms, availability, and privacy practices.</p>
-
-      <h4>8. Transparency & Legal Policies</h4>
-      <p>We encourage every user to review our <strong>Terms & Conditions</strong> and <strong>Privacy Policy</strong> inside the app to understand account responsibilities, virtual coin terms, data handling, and security rules in full detail.</p>
-
-      <h4>9. Continuous Improvement</h4>
-      <p>We regularly refine MoneyGo's interface, task rotation, security controls, and stability to deliver a faster, cleaner, and more reliable rewards experience over time.</p>
-
-      <h4>10. Support & Contact Information</h4>
-      <p>If you need assistance with payouts, referrals, account access, or general questions, you can reach our support team anytime via email at <strong>${SUPPORT_EMAIL}</strong> or use the <strong>Email Support</strong> button in the Help & Support card.</p>
+      <p><strong>Daily Check-In:</strong> Eligible for up to <strong>7 days</strong> (+10 Coins per valid daily check-in, once per calendar day).<br/>
+      <strong>Daily Advertisements:</strong> Limited to a maximum of <strong>3 advertisements per day</strong> (+10 Coins per completed ad, up to +30 Coins daily).</p>
+      <h4>4. Payouts & 24-Hour Processing</h4>
+      <p>The minimum payout threshold is <strong>5,000 Coins (₹50.00)</strong>. Once submitted and verified, payout requests are processed with a target credit window of <strong>within 24 hours</strong>.</p>
+      <h4>5. Support & Contact Information</h4>
+      <p>Reach our support team anytime via email at <strong>${SUPPORT_EMAIL}</strong>.</p>
     `;
 
     const TERMS_ONLY_HTML = `
       <h3>📜 TERMS AND CONDITIONS — MONEYGO</h3>
-
       <h4>1. Acceptance of Terms & Eligibility</h4>
-      <p>By creating an account, signing in, accessing, browsing, or using MoneyGo ("Platform", "we", "our", or "us"), you ("User" or "you") confirm that you have read, understood, and agreed to be legally bound by these Terms and Conditions.</p>
-      <p>You represent and warrant that you are legally eligible to enter into a binding agreement under applicable laws, that all registration details provided by you are accurate, truthful, and current, and that you will operate only one genuine personal account unless explicitly permitted in writing by us.</p>
-
-      <h4>2. Virtual Coins, Conversion Rate & Reward Structure</h4>
-      <p>Coins earned inside MoneyGo are promotional and virtual reward points maintained solely for platform engagement and loyalty activities. Virtual coins do not constitute legal tender, bank deposits, electronic money, securities, or guaranteed cash prior to a verified and approved redemption request.</p>
-      <p>Under current Platform rules, the reference conversion rate is <strong>100 Coins = ₹1.00</strong>. Reward values, daily caps, bonus tiers, available activities, and conversion rates may be revised periodically to ensure platform fairness and long-term sustainability.</p>
-
-      <h4>3. Daily Check-In, Daily Ads, Micro Surveys, Tasks, Games & Referrals</h4>
-      <p><strong>Daily Check-In:</strong> Available for up to a maximum of <strong>7 days</strong> (+10 Coins per valid daily check-in, strictly limited to once per calendar day).</p>
-      <p><strong>Daily Advertisements:</strong> Capped at a maximum of <strong>3 advertisements per day</strong> (+10 Coins per completed advertisement, up to +30 Coins per day).</p>
-      <p><strong>Micro Surveys, Micro Tasks & Gamezop Micro Games:</strong> Rewards are credited only upon completing all required questions, task verification steps, or minimum session timers. Activities rotate dynamically over time and after completion.</p>
-      <p><strong>Referral Program:</strong> Signup bonus (+200 Coins), referral bonus (+100 Coins when registering with a valid referral code), and inviter bonus (+150 Coins per valid referred user) apply exclusively to genuine new users. Self-referral, duplicate accounts, or same-device/network abuse is strictly prohibited.</p>
-
-      <h4>4. Payouts, Minimum Threshold, Refunds & 24-Hour Processing</h4>
-      <p>The minimum payout threshold is <strong>5,000 Coins (₹50.00)</strong>. You must supply accurate payout destination details such as a valid UPI ID, mobile number, gift voucher email, or supported payment account.</p>
-      <p>All payout requests undergo automated and manual integrity checks against fraud, bots, or duplicate claims. Approved payouts generally credit within <strong>24 hours</strong>, though banking hours, payment gateway checks, or technical maintenance may occasionally cause delays.</p>
-      <p>If a payout request is rejected after review, the redeemed coins are credited back to your balance and ledger according to Platform rules. You are solely responsible for any errors or typos in the payout destination details submitted by you.</p>
-
-      <h4>5. Prohibited Conduct, Anti-Bot, Anti-Hijacking & Anti-Cloning</h4>
-      <p>You agree not to use automated bots, scripts, emulators, headless browsers, auto-clickers, macros, click-farms, VPNs/proxies for location or identity spoofing, packet/request tampering, or unauthorized scraping, copying, or cloning of Platform interfaces, code, or endpoints.</p>
-      <p>Any attempt to falsify coin balances, replay transaction references, hijack user sessions, or exploit system vulnerabilities may result in immediate reversal of rewards, permanent account suspension, and forfeiture of pending payouts.</p>
-
-      <h4>6. Third-Party Offerwalls, Games & External Services</h4>
-      <p>MoneyGo may integrate or link to third-party offerwalls, survey providers, mini-games (such as Gamezop), advertising networks, and payment processors. We do not control or warrant third-party availability, content, accuracy, or policies, and are not responsible for external service interruptions or partner-side rejections.</p>
-
-      <h4>7. Disclaimer of Warranties & Limitation of Liability</h4>
-      <p>MoneyGo is provided on an "as is" and "as available" basis without warranties of any kind, express or implied, including uninterrupted uptime, error-free operation, or continuous availability of specific tasks or offers.</p>
-      <p>To the maximum extent permitted by applicable law, MoneyGo and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, local browser storage loss, or delays beyond reasonable control.</p>
-
-      <h4>8. Account Suspension, Termination & Dormancy</h4>
-      <p>We reserve the right to restrict, suspend, or terminate any account at our sole discretion if we detect policy violations, suspicious activity, fraudulent referrals, multi-accounting, or security threats.</p>
-      <p>Accounts that remain inactive for extended periods may be subject to archival or balance expiry in accordance with Platform maintenance policies. Upon termination for cause, any unredeemed virtual coins or pending fraudulent payout claims are void.</p>
-
-      <h4>9. Intellectual Property Rights & Limited License</h4>
-      <p>All trademarks, logos, brand names, visual designs, layouts, text, graphics, and underlying software of MoneyGo are the exclusive intellectual property of MoneyGo or its licensors and are protected under applicable copyright and trademark laws.</p>
-      <p>You are granted a limited, non-exclusive, non-transferable, revocable license to access and use the Platform strictly for personal, non-commercial reward participation in accordance with these Terms.</p>
-
-      <h4>10. Modifications, Governing Law & Dispute Resolution</h4>
-      <p>We may update or revise these Terms and Conditions from time to time. Continued access or use of MoneyGo after updates take effect constitutes your binding acceptance of the revised Terms.</p>
-      <p>These Terms and Conditions shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or relating to the Platform shall be subject to the exclusive jurisdiction of competent courts in India.</p>
+      <p>By creating an account, signing in, accessing, or using MoneyGo, you agree to be bound by these Terms and Conditions and maintain only one genuine personal account.</p>
+      <h4>2. Virtual Coins & Conversion Rate</h4>
+      <p>Coins are virtual reward points with a reference conversion rate of <strong>100 Coins = ₹1.00</strong> and a minimum payout threshold of <strong>5,000 Coins (₹50.00)</strong>.</p>
+      <h4>3. Fair Play & Anti-Abuse</h4>
+      <p>Bots, scripts, emulators, self-referrals, or balance tampering are strictly prohibited and may result in account suspension.</p>
     `;
 
     const PRIVACY_ONLY_HTML = `
       <h3>🔒 PRIVACY POLICY — MONEYGO</h3>
-
       <h4>1. Information We Collect</h4>
-      <p><strong>Account & Profile Information:</strong> When you register or log in, we collect your name, mobile number, email address, securely hashed password, unique user ID, referral code, referral relationships, and timestamps recording your acceptance of this Privacy Policy and our Terms & Conditions.</p>
-      <p><strong>Wallet, Activity & Payout Records:</strong> We maintain records of your virtual coin balance, transaction ledger entries, SHA-256 integrity seals, transaction references, daily check-in and advertisement counters, completed surveys/tasks/games, and payout requests (including selected payout method and destination details).</p>
-
-      <h4>2. Technical, Device & Security Information</h4>
-      <p>To protect the Platform and verify genuine participation, we collect browser and device metadata such as user-agent strings, language preferences, screen dimensions, timezone offset, hardware concurrency indicators, automated-browser detection flags, and derived device fingerprint hashes.</p>
-      <p>This technical information is used strictly for anti-bot defense, preventing duplicate or same-device self-referrals, rate limiting, and securing user sessions against unauthorized access.</p>
-
-      <h4>3. How We Use Collected Information</h4>
-      <p>We process your information to create and authenticate your account, credit earned coins accurately, rotate surveys/tasks/games, validate and fulfill payout requests, enforce daily and referral limits, investigate suspicious or fraudulent activity, diagnose technical errors, and comply with legal obligations.</p>
-
-      <h4>4. Legal Basis & User Consent</h4>
-      <p>By ticking the Privacy Policy consent box and creating or accessing an account on MoneyGo, you explicitly consent to the collection, storage, processing, and synchronization of your information as described in this Privacy Policy.</p>
-      <p>Where required by law, we also rely on contractual necessity (to provide reward and payout features) and legitimate interests (to prevent fraud, abuse, and security incidents).</p>
-
-      <h4>5. Local Storage, Backend Sync & Security Safeguards</h4>
-      <p>MoneyGo stores active session tokens, activity rotation states, language preferences, and cached profile data in your browser's local storage while synchronizing wallet, ledger, and payout records with cloud backend infrastructure such as Supabase.</p>
-      <p>We implement layered security safeguards including password hashing, SHA-256 transaction seals, double-tap/concurrency locks, Row Level Security (RLS), and server-side Edge Function validation. However, no digital transmission or storage system is 100% immune to risk, and you must keep your login credentials confidential.</p>
-
-      <h4>6. Cookies, Local Storage & Tracking Technologies</h4>
-      <p>MoneyGo uses browser local storage and essential functional storage keys to keep you signed in, remember your selected language, track daily activity limits, and rotate tasks smoothly without losing progress.</p>
-      <p>Third-party offerwall, advertising, or gaming partners (such as Gamezop, CPX Research, or BitLabs) that you choose to open may use their own cookies or identifiers under their respective privacy policies to track task completion and prevent fraud.</p>
-
-      <h4>7. Sharing of Information & Third-Party Service Providers</h4>
-      <p>We do not sell, rent, or trade your personal information to data brokers. We share information only as reasonably necessary with trusted infrastructure and hosting providers (such as GitHub Pages and Supabase), offerwall/ad/game partners for reward attribution, payment channels to process your requested payouts, or government/law enforcement authorities when legally required.</p>
-
-      <h4>8. Data Retention & Archival Policy</h4>
-      <p>We retain your account profile, coin ledger, security logs, and payout history for as long as your account remains active or as necessary to fulfill reward redemptions, resolve disputes, audit against fraud, and comply with applicable accounting, tax, or legal obligations.</p>
-
-      <h4>9. Your Privacy Rights & Data Deletion Requests</h4>
-      <p>Subject to applicable laws, you have the right to review your stored profile, ledger, and payout records inside the app, update inaccurate information, or request deletion of your account.</p>
-      <p>Please note that even after an account deletion request, certain minimal transaction, payout, and anti-fraud audit records may be retained where required by law or to prevent repeat abuse.</p>
-
-      <h4>10. Children's Privacy, Policy Updates & Contact</h4>
-      <p>MoneyGo is not intended for unauthorized use by minors under the applicable digital consent age without parental or legal guardian consent and supervision. If we learn that personal data was collected in violation of age rules, we will take appropriate steps to remove it.</p>
-      <p>We may update this Privacy Policy periodically to reflect new features, security enhancements, or legal requirements. Revised versions will be posted directly inside the Platform, and continued use constitutes acceptance of the updated Policy.</p>
+      <p>We collect account details (name, mobile number, email, hashed password), wallet/ledger/payout records, and device fingerprint data for security and fraud prevention.</p>
+      <h4>2. Storage & Synchronization</h4>
+      <p>Data is stored in your browser's local storage and synchronized with Supabase tables (<code>wallets</code>, <code>coin_ledger</code>, <code>payout_requests</code>) when configured.</p>
     `;
 
     const TRANSLATIONS = {
@@ -1193,8 +1000,7 @@
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
         agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
-        openPrivacyBtn: "Read Privacy Policy",
-        openTermsBtn: "Read Terms & Conditions",
+        openPrivacyBtn: "Read Privacy Policy", openTermsBtn: "Read Terms & Conditions",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
         coinBalance: "Coin Balance", estValue: "Est. Value",
@@ -1203,9 +1009,8 @@
         watchAdBtn: "Watch Ad", earnAdSuffix: "— Earn +10 Coins", dailyLimitReached: "Daily Limit Reached (3/3 Ads Done)",
         checkInTitle: "📅 Daily Check-In (7 Days Only)", checkInBadge: "Max 7 Days",
         checkInDesc: "Open the ad first, then claim <strong>+10 Coins/day</strong> for up to <strong>7 days</strong> only. Days claimed:",
-        openCheckInAdBtn: "Open Check-In Ad",
-        claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
-        sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
+        openCheckInAdBtn: "Open Check-In Ad", claimCheckInBtn: "Claim Daily Check-In (+10 Coins)",
+        claimedTodayBtn: "Already Claimed Today", sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
         surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
         surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
         tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
@@ -1218,32 +1023,24 @@
         youGet150: "You get +150 Coins / User", youGet150Sub: "When a friend signs up with your code",
         signupRefer300: "Signup + Refer = 300 Coins", signupRefer300Sub: "Signup (200) + Referral Bonus (100)",
         yourRefCode: "YOUR REFERRAL CODE", copyBtn: "Copy",
-        refRule1: "• Enter code while signing up with a new email.",
-        refRule2: "• Self or same-device referral is not allowed.",
+        refRule1: "• Enter code while signing up with a new email.", refRule2: "• Self or same-device referral is not allowed.",
         waShare: "WhatsApp Share", shareInvite: "Share Invite",
         hourlyQuoteTitle: "💡 Hourly Motivation", nextQuote: "Next Quote", quoteAutoNote: "Automatically updates every hour",
         offerwallTitle: "Offerwall Partners", offerwallDesc: "Launch partner surveys & app offers tracked with your user ID.",
         availBal: "Available Balance", coinsUnit: "Coins", cashEq: "Cash Equivalent:",
-        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>",
-        credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
+        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>", credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
         reqPayoutTitle: "Request Payout (Min ₹50)", payoutMethod: "Payout Method",
-        destLabel: "UPI ID / Phone / Voucher Email / PayPal",
-        coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
-        submitPayoutBtn: "Submit Payout Request (24h Credit)",
-        payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
-        ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
+        destLabel: "UPI ID / Phone / Voucher Email / PayPal", coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
+        submitPayoutBtn: "Submit Payout Request (24h Credit)", payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
+        ledgerTitle: "Coin Ledger (User Box & Category Wise)", ledgerDesc: "Grouped by user and separated by category.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
-        aboutUsBtn: "ℹ️ About Us",
-        logoutBtn: "Log Out",
-        deleteAccBtn: "Delete Account",
-        appLinkTitle: "📲 App Download / Share Link",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out", deleteAccBtn: "Delete Account", appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "Save your web or app link below so others can easily open and share it.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
-        bridgeTitle: "Supabase, Offerwall & App Link Settings",
-        appShareInputLabel: "App Download / Share URL (Optional)", saveSettingsBtn: "Save Connection Settings",
-        postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
+        bridgeTitle: "Supabase, Offerwall & App Link Settings", appShareInputLabel: "App Download / Share URL (Optional)",
+        saveSettingsBtn: "Save Connection Settings", postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
         inviteMsg: (code, linkPart) => `Join MoneyGo and earn coins (100 Coins = ₹1, Min Payout ₹50)! Use my referral code: ${code} to get +100 bonus coins.${linkPart}`,
         quotes: ENGLISH_QUOTES
       },
@@ -1258,8 +1055,7 @@
         refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
         agreePrivacyLabel: "MoneyGo-യുടെ Privacy Policy ഞാൻ അംഗീകരിക്കുന്നു.",
         agreeTermsLabel: "MoneyGo-യുടെ Terms & Conditions ഞാൻ അംഗീകരിക്കുന്നു.",
-        openPrivacyBtn: "Privacy Policy വായിക്കുക",
-        openTermsBtn: "Terms & Conditions വായിക്കുക",
+        openPrivacyBtn: "Privacy Policy വായിക്കുക", openTermsBtn: "Terms & Conditions വായിക്കുക",
         createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
         hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
         coinBalance: "Coin Balance", estValue: "Est. Value",
@@ -1268,9 +1064,8 @@
         watchAdBtn: "Watch Ad", earnAdSuffix: "— Earn +10 Coins", dailyLimitReached: "Daily Limit Reached (3/3 Ads Done)",
         checkInTitle: "📅 Daily Check-In (7 Days Only)", checkInBadge: "Max 7 Days",
         checkInDesc: "ആദ്യം പരസ്യം തുറന്ന ശേഷം പരമാവധി <strong>7 ദിവസത്തേക്ക് മാത്രം</strong> ദിവസം <strong>+10 Coins</strong> ക്ലെയിം ചെയ്യാം. പൂർത്തിയായ ദിവസങ്ങൾ:",
-        openCheckInAdBtn: "Open Check-In Ad",
-        claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
-        sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
+        openCheckInAdBtn: "Open Check-In Ad", claimCheckInBtn: "Claim Daily Check-In (+10 Coins)",
+        claimedTodayBtn: "Already Claimed Today", sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
         surveysTitle: "📝 Micro Surveys (ഓട്ടോമാറ്റിക്കായി മാറുന്നവ)", surveysBadge: "Auto-Rotate",
         surveysDesc: "രണ്ട് ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകി പൂർത്തിയാക്കാം. ഓരോ സമയത്തും ഒന്ന് ചെയ്ത ശേഷവും പുതിയവ മാറി വരും!",
         tasksTitle: "⚡ Micro Tasks (ഓട്ടോമാറ്റിക്കായി മാറുന്നവ)", tasksBadge: "Auto-Rotate",
@@ -1283,295 +1078,31 @@
         youGet150: "നിങ്ങൾക്ക് +150 Coins / User", youGet150Sub: "കൂട്ടുകാരൻ നിങ്ങളുടെ കോഡ് വച്ച് ചേരുമ്പോൾ",
         signupRefer300: "Signup + Refer = 300 Coins", signupRefer300Sub: "Signup (200) + Referral Bonus (100)",
         yourRefCode: "YOUR REFERRAL CODE", copyBtn: "Copy",
-        refRule1: "• പുതിയ ഇമെയിലിൽ സൈൻ അപ്പ് ചെയ്യുമ്പോൾ കോഡ് നൽകുക.",
-        refRule2: "• ഒരേ ഡിവൈസിൽ തന്നെ സെൽഫ് റെഫറൽ അനുവദനീയമല്ല.",
+        refRule1: "• പുതിയ ഇമെയിലിൽ സൈൻ അപ്പ് ചെയ്യുമ്പോൾ കോഡ് നൽകുക.", refRule2: "• ഒരേ ഡിവൈസിൽ തന്നെ സെൽഫ് റെഫറൽ അനുവദനീയമല്ല.",
         waShare: "WhatsApp Share", shareInvite: "Share Invite",
         hourlyQuoteTitle: "💡 Hourly Motivation", nextQuote: "Next Quote", quoteAutoNote: "Automatically updates every hour",
         offerwallTitle: "Offerwall Partners", offerwallDesc: "Launch partner surveys & app offers tracked with your user ID.",
         availBal: "Available Balance", coinsUnit: "Coins", cashEq: "Cash Equivalent:",
-        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>",
-        credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
+        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>", credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
         reqPayoutTitle: "Request Payout (Min ₹50)", payoutMethod: "Payout Method",
-        destLabel: "UPI ID / Phone / Voucher Email / PayPal",
-        coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
-        submitPayoutBtn: "Submit Payout Request (24h Credit)",
-        payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
-        ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
+        destLabel: "UPI ID / Phone / Voucher Email / PayPal", coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
+        submitPayoutBtn: "Submit Payout Request (24h Credit)", payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
+        ledgerTitle: "Coin Ledger (യൂസർ ബോക്സും കാറ്റഗറിയും തിരിച്ച്)", ledgerDesc: "യൂസറുടെ പേര് തിരിച്ച ബോക്സിൽ കാറ്റഗറി വൈസ് വേർതിരിച്ചിരിക്കുന്നു.",
         noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
         myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
-        aboutUsBtn: "ℹ️ About Us",
-        logoutBtn: "Log Out",
-        deleteAccBtn: "Delete Account",
-        appLinkTitle: "📲 App Download / Share Link",
+        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal", aboutUsBtn: "ℹ️ About Us",
+        logoutBtn: "Log Out", deleteAccBtn: "Delete Account", appLinkTitle: "📲 App Download / Share Link",
         appLinkDesc: "നിങ്ങളുടെ വെബ് ലിങ്ക് / ആപ്പ് ലിങ്ക് താഴെ സേവ് ചെയ്താൽ മറ്റുള്ളവർക്ക് എളുപ്പത്തിൽ ഷെയർ ചെയ്യാനും തുറക്കാനും കഴിയും.",
         noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
-        bridgeTitle: "Supabase, Offerwall & App Link Settings",
-        appShareInputLabel: "App Download / Share URL (Optional)", saveSettingsBtn: "Save Connection Settings",
-        postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
+        bridgeTitle: "Supabase, Offerwall & App Link Settings", appShareInputLabel: "App Download / Share URL (Optional)",
+        saveSettingsBtn: "Save Connection Settings", postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
         inviteMsg: (code, linkPart) => `MoneyGo-ൽ ചേർന്ന് കോയിൻ നേടൂ (100 Coins = ₹1, Min Payout ₹50)! എന്റെ റെഫറൽ കോഡ്: ${code} ഉപയോഗിക്കുമ്പോൾ +100 ബോണസ് കോയിനുകൾ ലഭിക്കും.${linkPart}`,
         quotes: ENGLISH_QUOTES
       },
-      hi: {
-        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
-        login: "Log In", signup: "Sign Up",
-        appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
-        signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
-        signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
-        refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
-        agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
-        agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
-        openPrivacyBtn: "Read Privacy Policy",
-        openTermsBtn: "Read Terms & Conditions",
-        createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
-        hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
-        coinBalance: "Coin Balance", estValue: "Est. Value",
-        dailyAdsTitle: "📺 Daily Advertisements", oneAdBadge: "3/Day Limit",
-        dailyAdsDesc: "प्रतिदिन अधिकतम <strong>3 विज्ञापन</strong> (कुल <strong>+30 Coins</strong>/दिन)। आज शेष:",
-        watchAdBtn: "Watch Ad", earnAdSuffix: "— Earn +10 Coins", dailyLimitReached: "Daily Limit Reached (3/3 Ads Done)",
-        checkInTitle: "📅 Daily Check-In (7 Days Only)", checkInBadge: "Max 7 Days",
-        checkInDesc: "पहले विज्ञापन खोलें, फिर अधिकतम <strong>7 दिनों तक</strong> प्रतिदिन <strong>+10 Coins</strong> क्लेम करें। पूर्ण दिन:",
-        openCheckInAdBtn: "Open Check-In Ad",
-        claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
-        sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
-        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
-        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
-        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
-        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
-        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
-        startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
-        referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
-        referDesc: "दोस्तों को आमंत्रित करें और टिकाऊ रिवॉर्ड नियमों के साथ कॉइन कमाएं।",
-        youGet150: "आपको +150 Coins / User", youGet150Sub: "जब दोस्त आपके कोड से साइन अप करे",
-        signupRefer300: "Signup + Refer = 300 Coins", signupRefer300Sub: "Signup (200) + Referral Bonus (100)",
-        yourRefCode: "YOUR REFERRAL CODE", copyBtn: "Copy",
-        refRule1: "• नए ईमेल से साइन अप करते समय कोड दर्ज करें।",
-        refRule2: "• सेल्फ या एक ही डिवाइस से रेफरल मान्य नहीं है।",
-        waShare: "WhatsApp Share", shareInvite: "Share Invite",
-        hourlyQuoteTitle: "💡 Hourly Motivation", nextQuote: "Next Quote", quoteAutoNote: "Automatically updates every hour",
-        offerwallTitle: "Offerwall Partners", offerwallDesc: "Launch partner surveys & app offers tracked with your user ID.",
-        availBal: "Available Balance", coinsUnit: "Coins", cashEq: "Cash Equivalent:",
-        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>",
-        credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
-        reqPayoutTitle: "Request Payout (Min ₹50)", payoutMethod: "Payout Method",
-        destLabel: "UPI ID / Phone / Voucher Email / PayPal",
-        coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
-        submitPayoutBtn: "Submit Payout Request (24h Credit)",
-        payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
-        ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
-        noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
-        myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
-        aboutUsBtn: "ℹ️ About Us",
-        logoutBtn: "Log Out",
-        deleteAccBtn: "Delete Account",
-        appLinkTitle: "📲 App Download / Share Link",
-        appLinkDesc: "नीचे अपना ऐप या वेब लिंक सेव करें ताकि दूसरों को आसानी से साझा किया सके।",
-        noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
-        bridgeTitle: "Supabase, Offerwall & App Link Settings",
-        appShareInputLabel: "App Download / Share URL (Optional)", saveSettingsBtn: "Save Connection Settings",
-        postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
-        inviteMsg: (code, linkPart) => `Join MoneyGo and earn coins (100 Coins = ₹1, Min Payout ₹50)! Use my referral code: ${code} to get +100 bonus coins.${linkPart}`,
-        quotes: ENGLISH_QUOTES
-      },
-      ar: {
-        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
-        login: "Log In", signup: "Sign Up",
-        appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
-        signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
-        signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
-        refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
-        agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
-        agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
-        openPrivacyBtn: "Read Privacy Policy",
-        openTermsBtn: "Read Terms & Conditions",
-        createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
-        hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
-        coinBalance: "Coin Balance", estValue: "Est. Value",
-        dailyAdsTitle: "📺 Daily Advertisements", oneAdBadge: "3/Day Limit",
-        dailyAdsDesc: "الحد الأقصى <strong>3 إعلانات</strong> يومياً (إجمالي <strong>+30 Coins</strong>/يوم). المتبقي اليوم:",
-        watchAdBtn: "Watch Ad", earnAdSuffix: "— Earn +10 Coins", dailyLimitReached: "Daily Limit Reached (3/3 Ads Done)",
-        checkInTitle: "📅 Daily Check-In (7 Days Only)", checkInBadge: "Max 7 Days",
-        checkInDesc: "افتح الإعلان أولاً ثم احصل على <strong>+10 Coins/يوم</strong> لمدة <strong>7 أيام فقط</strong>. الأيام المكتملة:",
-        openCheckInAdBtn: "Open Check-In Ad",
-        claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
-        sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
-        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
-        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
-        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
-        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
-        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
-        startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
-        referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
-        referDesc: "ادعُ أصدقاءك واكسب العملات وفق قواعد مكافآت مستدامة.",
-        youGet150: "تحصل على +150 Coins / مستخدم", youGet150Sub: "عندما يسجل صديق باستخدام رمزك",
-        signupRefer300: "Signup + Refer = 300 Coins", signupRefer300Sub: "Signup (200) + Referral Bonus (100)",
-        yourRefCode: "YOUR REFERRAL CODE", copyBtn: "Copy",
-        refRule1: "• أدخل الرمز عند التسجيل ببريد إلكتروني جديد.",
-        refRule2: "• لا يُسمح بالإحالة الذاتية أو من نفس الجهاز.",
-        waShare: "WhatsApp Share", shareInvite: "Share Invite",
-        hourlyQuoteTitle: "💡 Hourly Motivation", nextQuote: "Next Quote", quoteAutoNote: "Automatically updates every hour",
-        offerwallTitle: "Offerwall Partners", offerwallDesc: "Launch partner surveys & app offers tracked with your user ID.",
-        availBal: "Available Balance", coinsUnit: "Coins", cashEq: "Cash Equivalent:",
-        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>",
-        credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
-        reqPayoutTitle: "Request Payout (Min ₹50)", payoutMethod: "Payout Method",
-        destLabel: "UPI ID / Phone / Voucher Email / PayPal",
-        coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
-        submitPayoutBtn: "Submit Payout Request (24h Credit)",
-        payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
-        ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
-        noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
-        myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
-        aboutUsBtn: "ℹ️ About Us",
-        logoutBtn: "Log Out",
-        deleteAccBtn: "Delete Account",
-        appLinkTitle: "📲 App Download / Share Link",
-        appLinkDesc: "احفظ رابط التطبيق أو الويب أدناه ليسهل فتحه ومشاركته مع الآخرين.",
-        noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
-        bridgeTitle: "Supabase, Offerwall & App Link Settings",
-        appShareInputLabel: "App Download / Share URL (Optional)", saveSettingsBtn: "Save Connection Settings",
-        postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
-        inviteMsg: (code, linkPart) => `Join MoneyGo and earn coins (100 Coins = ₹1, Min Payout ₹50)! Use my referral code: ${code} to get +100 bonus coins.${linkPart}`,
-        quotes: ENGLISH_QUOTES
-      },
-      es: {
-        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
-        login: "Log In", signup: "Sign Up",
-        appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
-        signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
-        signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
-        refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
-        agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
-        agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
-        openPrivacyBtn: "Read Privacy Policy",
-        openTermsBtn: "Read Terms & Conditions",
-        createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
-        hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
-        coinBalance: "Coin Balance", estValue: "Est. Value",
-        dailyAdsTitle: "📺 Daily Advertisements", oneAdBadge: "3/Day Limit",
-        dailyAdsDesc: "Máximo <strong>3 anuncios</strong> por día (total <strong>+30 Coins</strong>/día). Restantes hoy:",
-        watchAdBtn: "Watch Ad", earnAdSuffix: "— Earn +10 Coins", dailyLimitReached: "Daily Limit Reached (3/3 Ads Done)",
-        checkInTitle: "📅 Daily Check-In (7 Days Only)", checkInBadge: "Max 7 Days",
-        checkInDesc: "Abre el anuncio primero y reclama <strong>+10 Coins/día</strong> hasta por <strong>7 días</strong> solamente. Días reclamados:",
-        openCheckInAdBtn: "Open Check-In Ad",
-        claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
-        sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
-        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
-        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
-        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
-        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
-        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
-        startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
-        referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
-        referDesc: "Invita amigos y gana monedas con reglas de recompensa sostenibles.",
-        youGet150: "Ganas +150 Coins / Usuario", youGet150Sub: "Cuando un amigo se registra con tu código",
-        signupRefer300: "Signup + Refer = 300 Coins", signupRefer300Sub: "Signup (200) + Referral Bonus (100)",
-        yourRefCode: "YOUR REFERRAL CODE", copyBtn: "Copy",
-        refRule1: "• Ingresa el código al registrarte con un nuevo correo.",
-        refRule2: "• No se permiten autorreferencias ni en el mismo dispositivo.",
-        waShare: "WhatsApp Share", shareInvite: "Share Invite",
-        hourlyQuoteTitle: "💡 Hourly Motivation", nextQuote: "Next Quote", quoteAutoNote: "Automatically updates every hour",
-        offerwallTitle: "Offerwall Partners", offerwallDesc: "Launch partner surveys & app offers tracked with your user ID.",
-        availBal: "Available Balance", coinsUnit: "Coins", cashEq: "Cash Equivalent:",
-        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>",
-        credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
-        reqPayoutTitle: "Request Payout (Min ₹50)", payoutMethod: "Payout Method",
-        destLabel: "UPI ID / Phone / Voucher Email / PayPal",
-        coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
-        submitPayoutBtn: "Submit Payout Request (24h Credit)",
-        payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
-        ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
-        noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
-        myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
-        aboutUsBtn: "ℹ️ About Us",
-        logoutBtn: "Log Out",
-        deleteAccBtn: "Delete Account",
-        appLinkTitle: "📲 App Download / Share Link",
-        appLinkDesc: "Guarda tu enlace web o de app abajo para abrirlo y compartirlo fácilmente.",
-        noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
-        bridgeTitle: "Supabase, Offerwall & App Link Settings",
-        appShareInputLabel: "App Download / Share URL (Optional)", saveSettingsBtn: "Save Connection Settings",
-        postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
-        inviteMsg: (code, linkPart) => `Join MoneyGo and earn coins (100 Coins = ₹1, Min Payout ₹50)! Use my referral code: ${code} to get +100 bonus coins.${linkPart}`,
-        quotes: ENGLISH_QUOTES
-      },
-      fr: {
-        navEarn: "Earn", navWallet: "Wallet", navHistory: "History", navProfile: "Profile",
-        liveSupabase: "Live Supabase Connected", sandboxMode: "Live Ready Mode",
-        login: "Log In", signup: "Sign Up",
-        appSubtitle: "100 Coins = ₹1 • Min Payout ₹50 • 3 Ads/Day • 7d Check-In",
-        signupDescNew: "Signup Bonus: +200 Coins • Referral Bonus: +100 Coins (Total +300 with Refer).",
-        signupDescLogin: "Sign in to access your coins, daily ads, referrals, and payouts.",
-        fullName: "Full Name", mobileNumber: "Mobile Number", email: "Email Address", password: "Password",
-        refCodeOpt: "Referral Code (Optional — +100 Bonus Coins)",
-        agreePrivacyLabel: "I agree to the Privacy Policy of MoneyGo.",
-        agreeTermsLabel: "I agree to the Terms & Conditions of MoneyGo.",
-        openPrivacyBtn: "Read Privacy Policy",
-        openTermsBtn: "Read Terms & Conditions",
-        createAccBtn: "Create Account (+200 Coins)", loginBtn: "Log In",
-        hiUser: "Hi,", minPayoutShort: "Min Payout:", referralsLabel: "Referrals:", activeBadge: "Active",
-        coinBalance: "Coin Balance", estValue: "Est. Value",
-        dailyAdsTitle: "📺 Daily Advertisements", oneAdBadge: "3/Day Limit",
-        dailyAdsDesc: "Maximum <strong>3 publicités</strong> par jour (total <strong>+30 Coins</strong>/jour). Restantes aujourd'hui :",
-        watchAdBtn: "Watch Ad", earnAdSuffix: "— Earn +10 Coins", dailyLimitReached: "Daily Limit Reached (3/3 Ads Done)",
-        checkInTitle: "📅 Daily Check-In (7 Days Only)", checkInBadge: "Max 7 Days",
-        checkInDesc: "Ouvrez d'abord la pub puis réclamez <strong>+10 Coins/jour</strong> pendant <strong>7 jours maximum</strong>. Jours réclamés :",
-        openCheckInAdBtn: "Open Check-In Ad",
-        claimCheckInBtn: "Claim Daily Check-In (+10 Coins)", claimedTodayBtn: "Already Claimed Today",
-        sevenDaysDoneBtn: "7-Day Check-In Completed (Max Reached)",
-        surveysTitle: "📝 Micro Surveys (Auto-Rotating)", surveysBadge: "Fresh Set",
-        surveysDesc: "Answer both questions to complete. Automatically rotates by time & after completion!",
-        tasksTitle: "⚡ Micro Tasks (Auto-Rotating)", tasksBadge: "Fresh Set",
-        tasksDesc: "Complete the task action & confirmation. Rotates every 30 mins & after each completion!",
-        gamesTitle: "🎮 Gamezop Micro Games (Auto-Rotating)", gamesBadge: "Play & Rotate",
-        gamesDesc: "Launch Gamezop, finish the timer, and claim. New games rotate in automatically!",
-        startSurveyBtn: "Start Survey", startTaskBtn: "Do Task", playGameBtn: "Play Game",
-        referEarnTitle: "🎁 Refer & Earn", rateBadge: "100 Coins = ₹1",
-        referDesc: "Invitez des amis et gagnez des coins avec des règles durables.",
-        youGet150: "Vous gagnez +150 Coins / Utilisateur", youGet150Sub: "Lorsqu'un ami s'inscrit avec votre code",
-        signupRefer300: "Signup + Refer = 300 Coins", signupRefer300Sub: "Signup (200) + Referral Bonus (100)",
-        yourRefCode: "YOUR REFERRAL CODE", copyBtn: "Copy",
-        refRule1: "• Entrez le code lors de l'inscription avec un nouvel e-mail.",
-        refRule2: "• L'auto-parrainage ou sur le même appareil est interdit.",
-        waShare: "WhatsApp Share", shareInvite: "Share Invite",
-        hourlyQuoteTitle: "💡 Hourly Motivation", nextQuote: "Next Quote", quoteAutoNote: "Automatically updates every hour",
-        offerwallTitle: "Offerwall Partners", offerwallDesc: "Launch partner surveys & app offers tracked with your user ID.",
-        availBal: "Available Balance", coinsUnit: "Coins", cashEq: "Cash Equivalent:",
-        minPayoutRule: "• Min payout: <strong>5,000 Coins (₹50)</strong>",
-        credit24hNote: "⏱️ Withdrawal amount credits within <strong>24 hours</strong>.",
-        reqPayoutTitle: "Request Payout (Min ₹50)", payoutMethod: "Payout Method",
-        destLabel: "UPI ID / Phone / Voucher Email / PayPal",
-        coinsRedeemLabel: "Coins to Redeem (Min 5,000 Coins = ₹50)",
-        submitPayoutBtn: "Submit Payout Request (24h Credit)",
-        payoutReqsTitle: "Payout Requests", noPayouts: "No payout requests yet.",
-        ledgerTitle: "Coin Ledger & Integrity Seals", ledgerDesc: "Every entry is SHA-256 sealed against tampering.",
-        noTx: "No transactions yet.", accShieldTitle: "Account & Security Shield",
-        myRefLabel: "My Referral Code:", totalRefLabel: "Total Referrals:", fpLabel: "Device Fingerprint:",
-        shieldActive: "Anti-Bot • Double-Tap Lock • SHA-256 Seal",
-        aboutUsBtn: "ℹ️ About Us",
-        logoutBtn: "Log Out",
-        deleteAccBtn: "Delete Account",
-        appLinkTitle: "📲 App Download / Share Link",
-        appLinkDesc: "Enregistrez votre lien web ou d'application ci-dessous pour le partager facilement.",
-        noLinkYet: "No link set yet. Add below and save.", openDownloadBtn: "Open / Download", shareAppLinkBtn: "Share App Link",
-        bridgeTitle: "Supabase, Offerwall & App Link Settings",
-        appShareInputLabel: "App Download / Share URL (Optional)", saveSettingsBtn: "Save Connection Settings",
-        postbackLabel: "S2S Postback Callback URL:", schemaLabel: "Supabase SQL Schema (Unchanged):",
-        inviteMsg: (code, linkPart) => `Join MoneyGo and earn coins (100 Coins = ₹1, Min Payout ₹50)! Use my referral code: ${code} to get +100 bonus coins.${linkPart}`,
-        quotes: ENGLISH_QUOTES
-      }
+      hi: TRANSLATIONS.en,
+      ar: TRANSLATIONS.en,
+      es: TRANSLATIONS.en,
+      fr: TRANSLATIONS.en
     };
 
     function isAdminUser(user) {
@@ -1594,21 +1125,9 @@
     const ActivityRunner = {
       session: null,
       timerId: null,
-      openAbout() {
-        this.clearTimer();
-        this.session = { kind: "about" };
-        this.renderModal();
-      },
-      openPrivacy(acceptCheckboxId = null) {
-        this.clearTimer();
-        this.session = { kind: "privacy", acceptCheckboxId };
-        this.renderModal();
-      },
-      openTerms(acceptCheckboxId = null) {
-        this.clearTimer();
-        this.session = { kind: "terms", acceptCheckboxId };
-        this.renderModal();
-      },
+      openAbout() { this.clearTimer(); this.session = { kind: "about" }; this.renderModal(); },
+      openPrivacy(acceptCheckboxId = null) { this.clearTimer(); this.session = { kind: "privacy", acceptCheckboxId }; this.renderModal(); },
+      openTerms(acceptCheckboxId = null) { this.clearTimer(); this.session = { kind: "terms", acceptCheckboxId }; this.renderModal(); },
       acceptAndClosePolicy() {
         if (!this.session) return;
         const cbId = this.session.acceptCheckboxId;
@@ -1632,14 +1151,7 @@
         if (!item) return;
         this.clearTimer();
         if (item.isCaptchaTask) {
-          this.session = {
-            kind: "captcha_task",
-            item,
-            captchaCode: generateCaptchaCode(),
-            inputVal: "",
-            captchaSolved: false,
-            adOpened: false
-          };
+          this.session = { kind: "captcha_task", item, captchaCode: generateCaptchaCode(), inputVal: "", captchaSolved: false, adOpened: false };
           this.renderModal();
           return;
         }
@@ -1668,13 +1180,9 @@
       },
       openCaptchaTaskAd() {
         if (!this.session || this.session.kind !== "captcha_task") return;
-        if (!this.session.captchaSolved) {
-          return showToast("Complete the captcha first!", true);
-        }
+        if (!this.session.captchaSolved) return showToast("Complete the captcha first!", true);
         const safeSmartlink = sanitizeExternalUrl(ADSTERRA_SMARTLINK);
-        if (safeSmartlink) {
-          window.open(safeSmartlink, "_blank", "noopener,noreferrer");
-        }
+        if (safeSmartlink) window.open(safeSmartlink, "_blank", "noopener,noreferrer");
         this.session.adOpened = true;
         showToast("Ad opened! Now tap Claim Coins.");
         this.renderModal();
@@ -1695,10 +1203,7 @@
           this.session.launched = true;
           this.renderModal();
           this.timerId = setInterval(() => {
-            if (!this.session || this.session.kind !== "game") {
-              this.clearTimer();
-              return;
-            }
+            if (!this.session || this.session.kind !== "game") { this.clearTimer(); return; }
             if (this.session.remainingSec > 0) {
               this.session.remainingSec -= 1;
               this.renderModal();
@@ -1722,12 +1227,8 @@
       async completeCurrent(btnEl) {
         if (!this.session) return;
         const s = this.session;
-        if (s.kind === "survey" && (s.ans1 === null || s.ans2 === null)) {
-          return showToast("Answer both questions first to complete the survey", true);
-        }
-        if (s.kind === "task" && !s.checked) {
-          return showToast("Tick the confirmation box after completing the task", true);
-        }
+        if (s.kind === "survey" && (s.ans1 === null || s.ans2 === null)) return showToast("Answer both questions first to complete the survey", true);
+        if (s.kind === "task" && !s.checked) return showToast("Tick the confirmation box after completing the task", true);
         if (s.kind === "captcha_task") {
           if (!s.captchaSolved) return showToast("Complete the captcha verification first", true);
           if (!s.adOpened) return showToast("Watch the ad after captcha before claiming coins", true);
@@ -1739,9 +1240,7 @@
         if (btnEl) btnEl.disabled = true;
         const completedId = s.item.id;
         const uniqueRunRef = `RUN_${completedId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const titleLabel = s.kind === "captcha_task"
-          ? `${s.item.title} (Captcha + Ad Verified)`
-          : `${s.item.title} (Completed)`;
+        const titleLabel = s.kind === "captcha_task" ? `${s.item.title} (Captcha + Ad Verified)` : `${s.item.title} (Completed)`;
         const res = await MoneyGoEngine.creditCoins(titleLabel, s.item.coins, uniqueRunRef);
         if (!res.ok) {
           showToast(res.error, true);
@@ -1754,10 +1253,7 @@
         renderApp();
       },
       clearTimer() {
-        if (this.timerId) {
-          clearInterval(this.timerId);
-          this.timerId = null;
-        }
+        if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
       },
       close() {
         this.clearTimer();
@@ -1773,132 +1269,57 @@
         const s = this.session;
 
         if (s.kind === "about") {
-          card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div class="card-title" style="margin:0;">ℹ️ About MoneyGo</div>
-              <span class="badge">MoneyGo</span>
-            </div>
-            <div class="terms-scroll">${ABOUT_US_HTML}</div>
-            <button type="button" class="btn btn-primary" onclick="ActivityRunner.close()">Close</button>
-          `;
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div class="card-title" style="margin:0;">ℹ️ About MoneyGo</div><span class="badge">MoneyGo</span></div><div class="terms-scroll">${ABOUT_US_HTML}</div><button type="button" class="btn btn-primary" onclick="ActivityRunner.close()">Close</button>`;
           return;
         }
-
         if (s.kind === "privacy" || s.kind === "terms") {
           const isPriv = s.kind === "privacy";
-          card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div class="card-title" style="margin:0;">${isPriv ? "🔒 Privacy Policy" : "📜 Terms & Conditions"}</div>
-              <span class="badge">MoneyGo</span>
-            </div>
-            <div class="terms-scroll">${isPriv ? PRIVACY_ONLY_HTML : TERMS_ONLY_HTML}</div>
-            <div style="display:grid;grid-template-columns:${s.acceptCheckboxId ? "1fr 1fr" : "1fr"};gap:8px;">
-              ${s.acceptCheckboxId
-                ? `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Close</button>
-                   <button type="button" class="btn btn-primary" onclick="ActivityRunner.acceptAndClosePolicy()">Tick & Agree</button>`
-                : `<button type="button" class="btn btn-primary" onclick="ActivityRunner.close()">Close</button>`}
-            </div>
-          `;
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div class="card-title" style="margin:0;">${isPriv ? "🔒 Privacy Policy" : "📜 Terms & Conditions"}</div><span class="badge">MoneyGo</span></div><div class="terms-scroll">${isPriv ? PRIVACY_ONLY_HTML : TERMS_ONLY_HTML}</div><div style="display:grid;grid-template-columns:${s.acceptCheckboxId ? "1fr 1fr" : "1fr"};gap:8px;">${s.acceptCheckboxId ? `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Close</button><button type="button" class="btn btn-primary" onclick="ActivityRunner.acceptAndClosePolicy()">Tick & Agree</button>` : `<button type="button" class="btn btn-primary" onclick="ActivityRunner.close()">Close</button>`}</div>`;
           return;
         }
-
         if (s.kind === "captcha_task") {
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div class="card-title" style="margin:0;">${s.item.title}</div>
-              <span class="badge badge-info">+${s.item.coins} Coins</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge badge-info">+${s.item.coins} Coins</span></div>
             <p class="muted" style="margin-bottom:12px;">Step 1: Solve captcha → Step 2: Watch ad → Step 3: Claim coins.</p>
-
             <div class="captcha-box">
-              <div class="captcha-code-row">
-                <span class="captcha-challenge">${s.captchaCode}</span>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="ActivityRunner.refreshTaskCaptcha()">↻ New</button>
-              </div>
-              <div class="input-group" style="margin-bottom:8px;">
-                <label>Enter Captcha Code Above</label>
-                <input class="input" id="taskCaptchaInput" type="text" maxlength="8" value="${s.inputVal || ""}" oninput="ActivityRunner.session.inputVal=this.value" placeholder="Type code..." ${s.captchaSolved ? "disabled" : ""} />
-              </div>
-              ${s.captchaSolved
-                ? `<span class="badge">✅ Captcha Verified</span>`
-                : `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.verifyTaskCaptcha()">Verify Captcha</button>`}
+              <div class="captcha-code-row"><span class="captcha-challenge">${s.captchaCode}</span><button type="button" class="btn btn-secondary btn-sm" onclick="ActivityRunner.refreshTaskCaptcha()">↻ New</button></div>
+              <div class="input-group" style="margin-bottom:8px;"><label>Enter Captcha Code Above</label><input class="input" id="taskCaptchaInput" type="text" maxlength="8" value="${s.inputVal || ""}" oninput="ActivityRunner.session.inputVal=this.value" placeholder="Type code..." ${s.captchaSolved ? "disabled" : ""} /></div>
+              ${s.captchaSolved ? `<span class="badge">✅ Captcha Verified</span>` : `<button type="button" class="btn btn-secondary" onclick="ActivityRunner.verifyTaskCaptcha()">Verify Captcha</button>`}
             </div>
-
-            <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" ${s.captchaSolved ? "" : "disabled"} onclick="ActivityRunner.openCaptchaTaskAd()">
-              ${s.adOpened ? "✅ Ad Watched (Open Again)" : "📺 Watch Ad to Unlock Claim"}
-            </button>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button>
-              <button type="button" class="btn btn-primary" ${(s.captchaSolved && s.adOpened) ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Claim +${s.item.coins}</button>
-            </div>
+            <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" ${s.captchaSolved ? "" : "disabled"} onclick="ActivityRunner.openCaptchaTaskAd()">${s.adOpened ? "✅ Ad Watched (Open Again)" : "📺 Watch Ad to Unlock Claim"}</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${(s.captchaSolved && s.adOpened) ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Claim +${s.item.coins}</button></div>
           `;
           return;
         }
-
         if (s.kind === "survey") {
           const canSubmit = s.ans1 !== null && s.ans2 !== null;
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div class="card-title" style="margin:0;">${s.item.title}</div>
-              <span class="badge">+${s.item.coins} Coins</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge">+${s.item.coins} Coins</span></div>
             <p class="muted" style="margin-bottom:12px;">1. ${s.item.q1}</p>
-            ${s.item.o1.map((opt, i) => `
-              <button type="button" class="option-btn ${s.ans1 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(1, ${i})">${opt}</button>
-            `).join("")}
+            ${s.item.o1.map((opt, i) => `<button type="button" class="option-btn ${s.ans1 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(1, ${i})">${opt}</button>`).join("")}
             <p class="muted" style="margin:10px 0 8px;">2. ${s.item.q2}</p>
-            ${s.item.o2.map((opt, i) => `
-              <button type="button" class="option-btn ${s.ans2 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(2, ${i})">${opt}</button>
-            `).join("")}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-              <button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button>
-              <button type="button" class="btn btn-primary" ${canSubmit ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Submit (+${s.item.coins})</button>
-            </div>
+            ${s.item.o2.map((opt, i) => `<button type="button" class="option-btn ${s.ans2 === i ? "selected" : ""}" onclick="ActivityRunner.selectAnswer(2, ${i})">${opt}</button>`).join("")}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${canSubmit ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Submit (+${s.item.coins})</button></div>
           `;
           return;
         }
-
         if (s.kind === "task") {
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div class="card-title" style="margin:0;">${s.item.title}</div>
-              <span class="badge badge-info">+${s.item.coins} Coins</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge badge-info">+${s.item.coins} Coins</span></div>
             <p class="muted" style="margin-bottom:12px;">${s.item.sub}</p>
-            <label style="display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);padding:12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;">
-              <input type="checkbox" ${s.checked ? "checked" : ""} onchange="ActivityRunner.toggleTaskCheck(this.checked)" style="margin-top:3px;width:16px;height:16px;" />
-              <span style="font-size:13px;line-height:1.45;">${s.item.confirmText}</span>
-            </label>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-              <button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button>
-              <button type="button" class="btn btn-primary" ${s.checked ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Complete (+${s.item.coins})</button>
-            </div>
+            <label style="display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);padding:12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;"><input type="checkbox" ${s.checked ? "checked" : ""} onchange="ActivityRunner.toggleTaskCheck(this.checked)" style="margin-top:3px;width:16px;height:16px;" /><span style="font-size:13px;line-height:1.45;">${s.item.confirmText}</span></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${s.checked ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Complete (+${s.item.coins})</button></div>
           `;
           return;
         }
-
         if (s.kind === "game") {
           const readyToClaim = s.launched && s.remainingSec <= 0;
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div class="card-title" style="margin:0;">${s.item.title}</div>
-              <span class="badge">+${s.item.coins} Coins</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="card-title" style="margin:0;">${s.item.title}</div><span class="badge">+${s.item.coins} Coins</span></div>
             <p class="muted" style="margin-bottom:12px;">${s.item.sub}</p>
-            <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" onclick="ActivityRunner.launchGameExternal()">
-              ${s.launched ? "Open Gamezop Again" : "Launch Gamezop"}
-            </button>
-            <div class="stat-box" style="margin-bottom:12px;text-align:center;">
-              <div class="muted">Session Status</div>
-              <div style="font-size:15px;font-weight:800;color:${readyToClaim ? "var(--accent)" : "var(--gold)"};margin-top:4px;">
-                ${!s.launched ? "Tap Launch Gamezop to start" : (readyToClaim ? "Game session completed! Ready to claim." : `Playing... ${s.remainingSec}s left`)}
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button>
-              <button type="button" class="btn btn-primary" ${readyToClaim ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Claim +${s.item.coins}</button>
-            </div>
+            <button type="button" class="btn btn-secondary" style="margin-bottom:10px;" onclick="ActivityRunner.launchGameExternal()">${s.launched ? "Open Gamezop Again" : "Launch Gamezop"}</button>
+            <div class="stat-box" style="margin-bottom:12px;text-align:center;"><div class="muted">Session Status</div><div style="font-size:15px;font-weight:800;color:${readyToClaim ? "var(--accent)" : "var(--gold)"};margin-top:4px;">${!s.launched ? "Tap Launch Gamezop to start" : (readyToClaim ? "Game session completed! Ready to claim." : `Playing... ${s.remainingSec}s left`)}</div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" onclick="ActivityRunner.close()">Cancel</button><button type="button" class="btn btn-primary" ${readyToClaim ? "" : "disabled"} onclick="ActivityRunner.completeCurrent(this)">Claim +${s.item.coins}</button></div>
           `;
         }
       }
@@ -1908,9 +1329,7 @@
       try {
         const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG)) || {};
         return TRANSLATIONS[cfg.lang] ? cfg.lang : "en";
-      } catch {
-        return "en";
-      }
+      } catch { return "en"; }
     }
 
     function t(key) {
@@ -1946,46 +1365,24 @@
       const list = t("quotes");
       const quotesArr = Array.isArray(list) && list.length > 0 ? list : ENGLISH_QUOTES;
       const hourBucket = Math.floor(Date.now() / (1000 * 60 * 60)) + offset;
-      const idx = Math.abs(hourBucket) % quotesArr.length;
-      return quotesArr[idx];
+      return quotesArr[Math.abs(hourBucket) % quotesArr.length];
     }
 
     const SecurityShield = {
       activeLocks: new Set(),
       lastActionAt: 0,
-      isSuspiciousAutomation() {
-        if (navigator.webdriver) return true;
-        return false;
-      },
+      isSuspiciousAutomation() { return Boolean(navigator.webdriver); },
       async runOnce(lockKey, fn) {
-        if (this.isSuspiciousAutomation()) {
-          return { ok: false, error: "Automated browser detected. Action blocked." };
-        }
+        if (this.isSuspiciousAutomation()) return { ok: false, error: "Automated browser detected. Action blocked." };
         const now = Date.now();
-        if (now - this.lastActionAt < 350) {
-          return { ok: false, error: "Too many rapid requests. Slow down slightly." };
-        }
+        if (now - this.lastActionAt < 350) return { ok: false, error: "Too many rapid requests. Slow down slightly." };
         this.lastActionAt = now;
-
-        if (this.activeLocks.has(lockKey)) {
-          return { ok: false, error: "Already processing this action. Please wait..." };
-        }
+        if (this.activeLocks.has(lockKey)) return { ok: false, error: "Already processing this action. Please wait..." };
         this.activeLocks.add(lockKey);
-        try {
-          return await fn();
-        } finally {
-          this.activeLocks.delete(lockKey);
-        }
+        try { return await fn(); } finally { this.activeLocks.delete(lockKey); }
       },
       async getFingerprint() {
-        const raw = [
-          navigator.userAgent,
-          navigator.language,
-          screen.width + "x" + screen.height,
-          new Date().getTimezoneOffset(),
-          navigator.hardwareConcurrency || "na",
-          navigator.webdriver ? "bot" : "human"
-        ].join("|");
+        const raw = [navigator.userAgent, navigator.language, screen.width + "x" + screen.height, new Date().getTimezoneOffset(), navigator.hardwareConcurrency || "na", navigator.webdriver ? "bot" : "human"].join("|");
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
         const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
         return "FP_" + hex.slice(0, 12).toUpperCase();
@@ -2004,11 +1401,7 @@
     const BackendBridge = {
       getConfig() {
         let saved = {};
-        try {
-          saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG)) || {};
-        } catch {
-          saved = {};
-        }
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG)) || {}; } catch { saved = {}; }
         return {
           ...saved,
           supabaseUrl: (saved.supabaseUrl || DEFAULT_SUPABASE_URL || "").trim(),
@@ -2027,8 +1420,8 @@
       },
       detectSourceType(title) {
         const titleLower = String(title || "").toLowerCase();
-        if (titleLower.includes("ad")) return "daily_ad";
         if (titleLower.includes("check-in")) return "check_in";
+        if (titleLower.includes("ad")) return "daily_ad";
         if (titleLower.includes("survey")) return "survey";
         if (titleLower.includes("task")) return "task";
         if (titleLower.includes("game")) return "game";
@@ -2037,25 +1430,17 @@
         return "other";
       },
       async callCreditRewardEdgeFunction(payload) {
-        if (!this.isSupabaseReady()) {
-          return { ok: true, skipped: true };
-        }
+        if (!this.isSupabaseReady()) return { ok: true, skipped: true };
         const cfg = this.getConfig();
         const fnUrl = cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/credit-reward";
         try {
           const resp = await fetch(fnUrl, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": cfg.supabaseAnonKey,
-              "Authorization": "Bearer " + cfg.supabaseAnonKey
-            },
+            headers: { "Content-Type": "application/json", "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey },
             body: JSON.stringify(payload)
           });
           const data = await resp.json().catch(() => null);
-          if (!resp.ok || !data || !data.ok) {
-            return { ok: false, error: (data && data.error) || `Edge Function error (${resp.status})` };
-          }
+          if (!resp.ok || !data || !data.ok) return { ok: false, error: (data && data.error) || `Edge Function error (${resp.status})` };
           return { ok: true, data };
         } catch {
           return { ok: false, error: "Network error reaching credit-reward Edge Function." };
@@ -2068,41 +1453,20 @@
           const endpoint = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/wallets";
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": cfg.supabaseAnonKey,
-              "Authorization": "Bearer " + cfg.supabaseAnonKey,
-              "Prefer": "resolution=merge-duplicates"
-            },
-            body: JSON.stringify({
-              user_id: user.uid,
-              email: user.email,
-              coins: Number(user.coins) || 0,
-              device_fp: user.deviceFp || "",
-              updated_at: new Date().toISOString()
-            })
+            headers: { "Content-Type": "application/json", "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey, "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify({ user_id: user.uid, email: user.email, coins: Number(user.coins) || 0, device_fp: user.deviceFp || "", updated_at: new Date().toISOString() })
           });
           return res.ok;
-        } catch {
-          return false;
-        }
+        } catch { return false; }
       },
       async deleteUserFromSupabase(uid) {
         if (!this.isSupabaseReady() || !uid) return false;
         const cfg = this.getConfig();
         try {
           const endpoint = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/wallets?user_id=eq.${encodeURIComponent(uid)}`;
-          const res = await fetch(endpoint, {
-            method: "DELETE",
-            headers: {
-              "apikey": cfg.supabaseAnonKey,
-              "Authorization": "Bearer " + cfg.supabaseAnonKey
-            }
-          });
+          const res = await fetch(endpoint, { method: "DELETE", headers: { "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey } });
           return res.ok;
-        } catch {
-          return false;
-        }
+        } catch { return false; }
       },
       async syncLedgerToSupabase(user, entry) {
         if (!this.isSupabaseReady() || !entry) return false;
@@ -2112,26 +1476,11 @@
           const endpoint = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/coin_ledger";
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": cfg.supabaseAnonKey,
-              "Authorization": "Bearer " + cfg.supabaseAnonKey,
-              "Prefer": "resolution=merge-duplicates"
-            },
-            body: JSON.stringify({
-              tx_ref: entry.txRef,
-              user_id: user.uid,
-              user_email: user.email,
-              user_name: user.name,
-              source_type: sourceType,
-              delta_coins: Number(entry.coins) || 0,
-              reason: entry.title
-            })
+            headers: { "Content-Type": "application/json", "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey, "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify({ tx_ref: entry.txRef, user_id: user.uid, user_email: user.email, user_name: user.name, source_type: sourceType, delta_coins: Number(entry.coins) || 0, reason: entry.title })
           });
           return res.ok;
-        } catch {
-          return false;
-        }
+        } catch { return false; }
       },
       async syncPayoutToSupabase(user, payout) {
         if (!this.isSupabaseReady()) return false;
@@ -2140,67 +1489,36 @@
           const endpoint = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/payout_requests";
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": cfg.supabaseAnonKey,
-              "Authorization": "Bearer " + cfg.supabaseAnonKey,
-              "Prefer": "resolution=merge-duplicates"
-            },
-            body: JSON.stringify({
-              id: payout.id,
-              user_id: user.uid,
-              method: payout.method,
-              destination: payout.destination,
-              coins_used: Number(payout.coins) || 0,
-              amount_inr: Number(payout.inr) || 0,
-              status: payout.status
-            })
+            headers: { "Content-Type": "application/json", "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey, "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify({ id: payout.id, user_id: user.uid, method: payout.method, destination: payout.destination, coins_used: Number(payout.coins) || 0, amount_inr: Number(payout.inr) || 0, status: payout.status })
           });
           return res.ok;
-        } catch {
-          return false;
-        }
+        } catch { return false; }
       },
       async fetchSupabaseRows(tableName) {
         if (!this.isSupabaseReady()) return null;
         const cfg = this.getConfig();
         try {
           const endpoint = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/${tableName}?select=*&limit=50`;
-          const res = await fetch(endpoint, {
-            headers: {
-              "apikey": cfg.supabaseAnonKey,
-              "Authorization": "Bearer " + cfg.supabaseAnonKey
-            }
-          });
+          const res = await fetch(endpoint, { headers: { "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey } });
           if (!res.ok) return null;
           return await res.json();
-        } catch {
-          return null;
-        }
+        } catch { return null; }
       },
-      async fetchSupabaseAuditRows(limit = 50) {
+      async fetchSupabaseAuditRows(limit = 100) {
         if (!this.isSupabaseReady()) return null;
         const cfg = this.getConfig();
-        const headers = {
-          "apikey": cfg.supabaseAnonKey,
-          "Authorization": "Bearer " + cfg.supabaseAnonKey
-        };
+        const headers = { "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey };
         try {
           const viewUrl = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/ledger_audit_view?select=*&order=created_at.desc&limit=${limit}`;
           const viewRes = await fetch(viewUrl, { headers });
-          if (viewRes.ok) {
-            const rows = await viewRes.json();
-            return { rows, source: "ledger_audit_view" };
-          }
+          if (viewRes.ok) return { rows: await viewRes.json(), source: "ledger_audit_view" };
 
           const ledgerUrl = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/coin_ledger?select=*&order=created_at.desc&limit=${limit}`;
           const ledgerRes = await fetch(ledgerUrl, { headers });
           if (!ledgerRes.ok) return null;
-          const rows = await ledgerRes.json();
-          return { rows, source: "coin_ledger" };
-        } catch {
-          return null;
-        }
+          return { rows: await ledgerRes.json(), source: "coin_ledger" };
+        } catch { return null; }
       },
       buildOfferwallUrl(provider, user) {
         const cfg = this.getConfig();
@@ -2212,9 +1530,7 @@
       },
       getPostbackTemplate() {
         const cfg = this.getConfig();
-        const base = cfg.supabaseUrl
-          ? cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/offerwall-postback"
-          : "https://YOUR-PROJECT.supabase.co/functions/v1/offerwall-postback";
+        const base = cfg.supabaseUrl ? cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/offerwall-postback" : "https://YOUR-PROJECT.supabase.co/functions/v1/offerwall-postback";
         return `${base}?uid={user_id}&coins={reward_coins}&tx={tx_id}`;
       }
     };
@@ -2245,13 +1561,8 @@
         const isHuman = Boolean(humEl ? humEl.checked : this.signupHumanVerified);
         this.signupCaptchaInput = typed;
         this.signupHumanVerified = isHuman;
-
-        if (!typed || typed !== this.signupCaptchaCode) {
-          return showToast("Captcha code does not match. Please try again!", true);
-        }
-        if (!isHuman) {
-          return showToast("Please tick 'Verify Human' box first!", true);
-        }
+        if (!typed || typed !== this.signupCaptchaCode) return showToast("Captcha code does not match. Please try again!", true);
+        if (!isHuman) return showToast("Please tick 'Verify Human' box first!", true);
         this.signupHumanVerified = true;
         showToast("Human & Captcha verified!");
         renderApp();
@@ -2260,9 +1571,7 @@
         try {
           const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
           return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
+        } catch { return []; }
       },
       saveUsers(users) {
         if (!Array.isArray(users)) return;
@@ -2274,15 +1583,9 @@
         const adObj = u.dailyAds && u.dailyAds.date === today
           ? { date: today, count: Number(u.dailyAds.count) || 0, pendingAdNo: Number(u.dailyAds.pendingAdNo) || 0 }
           : { date: today, count: 0, pendingAdNo: 0 };
-
         const ciObj = u.checkIn && typeof u.checkIn === "object"
-          ? {
-              daysClaimed: Number(u.checkIn.daysClaimed) || 0,
-              lastDate: u.checkIn.lastDate || null,
-              adOpenedDate: u.checkIn.adOpenedDate || null
-            }
+          ? { daysClaimed: Number(u.checkIn.daysClaimed) || 0, lastDate: u.checkIn.lastDate || null, adOpenedDate: u.checkIn.adOpenedDate || null }
           : { daysClaimed: 0, lastDate: null, adOpenedDate: null };
-
         return {
           ...u,
           mobile: u.mobile || "",
@@ -2312,22 +1615,14 @@
         this.saveUsers(nextUsers);
       },
       async signUp(name, mobile, email, password, refCode, agreedTerms, captchaOk, humanOk) {
-        if (!agreedTerms) {
-          return { ok: false, error: "Please tick both Privacy Policy and Terms & Conditions to sign up." };
-        }
+        if (!agreedTerms) return { ok: false, error: "Please tick both Privacy Policy and Terms & Conditions to sign up." };
         const cleanMobile = String(mobile || "").replace(/\D/g, "");
-        if (cleanMobile.length < 10) {
-          return { ok: false, error: "Please enter a valid mobile number (at least 10 digits)." };
-        }
-        if (!captchaOk || !humanOk) {
-          return { ok: false, error: "Please complete Captcha and Verify Human before signing up." };
-        }
+        if (cleanMobile.length < 10) return { ok: false, error: "Please enter a valid mobile number (at least 10 digits)." };
+        if (!captchaOk || !humanOk) return { ok: false, error: "Please complete Captcha and Verify Human before signing up." };
         return SecurityShield.runOnce("auth_signup", async () => {
           const cleanEmail = email.trim().toLowerCase();
           const users = this.getUsers();
-          if (users.some(u => u.email === cleanEmail)) {
-            return { ok: false, error: "Email already registered. Please log in." };
-          }
+          if (users.some(u => u.email === cleanEmail)) return { ok: false, error: "Email already registered. Please log in." };
           const fp = await SecurityShield.getFingerprint();
           const pwdHash = await SecurityShield.hashPassword(password);
           const uid = "MGO_" + Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -2337,69 +1632,35 @@
           let appliedRef = null;
           const ledger = [];
           const txWelcome = "TX_" + Date.now() + "_W";
-          ledger.push({
-            txRef: txWelcome,
-            title: "Signup Bonus",
-            coins: 200,
-            type: "credit",
-            seal: await SecurityShield.sealLedger(uid, 200, txWelcome),
-            time: new Date().toLocaleString()
-          });
+          ledger.push({ txRef: txWelcome, title: "Signup Bonus", coins: 200, type: "credit", seal: await SecurityShield.sealLedger(uid, 200, txWelcome), time: new Date().toLocaleString() });
 
           let referrerToSync = null;
           if (refCode && refCode.trim()) {
             const cleanRef = refCode.trim().toUpperCase();
             const referrerRaw = users.find(u => String(u.myRef || "").toUpperCase() === cleanRef);
             if (!referrerRaw) return { ok: false, error: "Invalid referral code." };
-            if (referrerRaw.deviceFp && referrerRaw.deviceFp === fp) {
-              return { ok: false, error: "Self/same-device referral is not allowed." };
-            }
+            if (referrerRaw.deviceFp && referrerRaw.deviceFp === fp) return { ok: false, error: "Self/same-device referral is not allowed." };
             const referrer = this.normalizeUser(referrerRaw);
             appliedRef = referrer.myRef;
             welcomeCoins += 100;
             const txRefBonus = "TX_" + Date.now() + "_R";
-            ledger.push({
-              txRef: txRefBonus,
-              title: "Referral Bonus (" + referrer.myRef + ")",
-              coins: 100,
-              type: "credit",
-              seal: await SecurityShield.sealLedger(uid, 100, txRefBonus),
-              time: new Date().toLocaleString()
-            });
+            ledger.push({ txRef: txRefBonus, title: "Referral Bonus (" + referrer.myRef + ")", coins: 100, type: "credit", seal: await SecurityShield.sealLedger(uid, 100, txRefBonus), time: new Date().toLocaleString() });
 
             referrer.coins += 150;
             referrer.referralCount += 1;
             const txInviter = "TX_" + (Date.now() + 1) + "_I";
-            const inviterEntry = {
-              txRef: txInviter,
-              title: "Refer & Earn (" + name.trim() + ")",
-              coins: 150,
-              type: "credit",
-              seal: await SecurityShield.sealLedger(referrer.uid, 150, txInviter),
-              time: new Date().toLocaleString()
-            };
+            const inviterEntry = { txRef: txInviter, title: "Refer & Earn (" + name.trim() + ")", coins: 150, type: "credit", seal: await SecurityShield.sealLedger(referrer.uid, 150, txInviter), time: new Date().toLocaleString() };
             referrer.ledger.unshift(inviterEntry);
             referrerToSync = { user: referrer, entry: inviterEntry };
           }
 
           const newUser = this.normalizeUser({
-            uid,
-            name: name.trim(),
-            mobile: cleanMobile,
-            email: cleanEmail,
-            pwdHash,
-            myRef,
-            referredBy: appliedRef,
-            referralCount: 0,
-            termsAccepted: true,
-            humanVerified: true,
+            uid, name: name.trim(), mobile: cleanMobile, email: cleanEmail, pwdHash, myRef,
+            referredBy: appliedRef, referralCount: 0, termsAccepted: true, humanVerified: true,
             termsAcceptedAt: new Date().toISOString(),
             dailyAds: { date: getTodayKey(), count: 0, pendingAdNo: 0 },
             checkIn: { daysClaimed: 0, lastDate: null, adOpenedDate: null },
-            deviceFp: fp,
-            coins: welcomeCoins,
-            ledger,
-            payouts: []
+            deviceFp: fp, coins: welcomeCoins, ledger, payouts: []
           });
 
           this.signupCaptchaCode = generateCaptchaCode();
@@ -2409,19 +1670,14 @@
           const nextUsers = [...users, newUser];
           if (referrerToSync) {
             for (let i = 0; i < nextUsers.length; i++) {
-              if (nextUsers[i].uid === referrerToSync.user.uid) {
-                nextUsers[i] = referrerToSync.user;
-              }
+              if (nextUsers[i].uid === referrerToSync.user.uid) nextUsers[i] = referrerToSync.user;
             }
           }
-
           this.saveUsers(nextUsers);
           localStorage.setItem(STORAGE_KEYS.SESSION, uid);
 
           await BackendBridge.syncWalletToSupabase(newUser);
-          for (const item of newUser.ledger) {
-            await BackendBridge.syncLedgerToSupabase(newUser, item);
-          }
+          for (const item of newUser.ledger) await BackendBridge.syncLedgerToSupabase(newUser, item);
           if (referrerToSync) {
             await BackendBridge.syncWalletToSupabase(referrerToSync.user);
             await BackendBridge.syncLedgerToSupabase(referrerToSync.user, referrerToSync.entry);
@@ -2430,19 +1686,13 @@
         });
       },
       async login(email, password, agreedTerms) {
-        if (!agreedTerms) {
-          return { ok: false, error: "Please tick both Privacy Policy and Terms & Conditions to log in." };
-        }
+        if (!agreedTerms) return { ok: false, error: "Please tick both Privacy Policy and Terms & Conditions to log in." };
         return SecurityShield.runOnce("auth_login", async () => {
           const cleanEmail = email.trim().toLowerCase();
           const pwdHash = await SecurityShield.hashPassword(password);
           const found = this.getUsers().find(u => u.email === cleanEmail && u.pwdHash === pwdHash);
           if (!found) return { ok: false, error: "Invalid email or password." };
-          const user = this.normalizeUser({
-            ...found,
-            termsAccepted: true,
-            termsAcceptedAt: found.termsAcceptedAt || new Date().toISOString()
-          });
+          const user = this.normalizeUser({ ...found, termsAccepted: true, termsAcceptedAt: found.termsAcceptedAt || new Date().toISOString() });
           this.updateUser(user);
           localStorage.setItem(STORAGE_KEYS.SESSION, user.uid);
           await BackendBridge.syncWalletToSupabase(user);
@@ -2489,9 +1739,7 @@
         user.dailyAds.pendingAdNo = nextAdNo;
         this.updateUser(user);
         const safeSmartlink = sanitizeExternalUrl(ADSTERRA_SMARTLINK);
-        if (safeSmartlink) {
-          window.open(safeSmartlink, "_blank", "noopener,noreferrer");
-        }
+        if (safeSmartlink) window.open(safeSmartlink, "_blank", "noopener,noreferrer");
         return { ok: true, pendingAdNo: nextAdNo };
       },
       async watchDailyAd() {
@@ -2525,9 +1773,7 @@
         user.checkIn.adOpenedDate = today;
         this.updateUser(user);
         const safeSmartlink = sanitizeExternalUrl(ADSTERRA_SMARTLINK);
-        if (safeSmartlink) {
-          window.open(safeSmartlink, "_blank", "noopener,noreferrer");
-        }
+        if (safeSmartlink) window.open(safeSmartlink, "_blank", "noopener,noreferrer");
         return { ok: true };
       },
       async claimDailyCheckIn() {
@@ -2565,16 +1811,9 @@
         if (!Number.isFinite(amt) || amt <= 0 || amt > 5000) return { ok: false, error: "Invalid coin amount." };
 
         const edgeRes = await BackendBridge.callCreditRewardEdgeFunction({
-          user_id: user.uid,
-          email: user.email,
-          coins: amt,
-          reason: title,
-          tx_ref: ref,
-          device_fp: user.deviceFp || ""
+          user_id: user.uid, email: user.email, coins: amt, reason: title, tx_ref: ref, device_fp: user.deviceFp || ""
         });
-        if (!edgeRes.ok) {
-          return { ok: false, error: edgeRes.error || "Reward validation failed." };
-        }
+        if (!edgeRes.ok) return { ok: false, error: edgeRes.error || "Reward validation failed." };
 
         user.coins += amt;
         const seal = await SecurityShield.sealLedger(user.uid, amt, ref);
@@ -2586,9 +1825,7 @@
         return { ok: true, coins: amt, total: user.coins };
       },
       async creditCoins(title, coins, txRef) {
-        return SecurityShield.runOnce(`credit_${txRef || title}`, async () => {
-          return this._creditInternal(title, coins, txRef);
-        });
+        return SecurityShield.runOnce(`credit_${txRef || title}`, async () => this._creditInternal(title, coins, txRef));
       },
       async requestWithdrawal(method, destination, coinsToUse) {
         return SecurityShield.runOnce("wallet_withdraw", async () => {
@@ -2603,23 +1840,8 @@
           const txRef = "WD_" + Date.now();
           user.coins -= coins;
           const seal = await SecurityShield.sealLedger(user.uid, -coins, txRef);
-          const payout = {
-            id: txRef,
-            method,
-            destination: destination.trim(),
-            coins,
-            inr: inr.toFixed(2),
-            status: "Pending (Credits in 24h)",
-            time: new Date().toLocaleString()
-          };
-          const ledgerEntry = {
-            txRef,
-            title: `Payout (${method}) • 24h`,
-            coins: -coins,
-            type: "debit",
-            seal,
-            time: payout.time
-          };
+          const payout = { id: txRef, method, destination: destination.trim(), coins, inr: inr.toFixed(2), status: "Pending (Credits in 24h)", time: new Date().toLocaleString() };
+          const ledgerEntry = { txRef, title: `Payout (${method}) • 24h`, coins: -coins, type: "debit", seal, time: payout.time };
           user.payouts.unshift(payout);
           user.ledger.unshift(ledgerEntry);
           this.updateUser(user);
@@ -2632,20 +1854,15 @@
       async adminDecidePayout(targetUid, payoutId, decision) {
         const actor = this.getSessionUser();
         if (!isAdminUser(actor)) return { ok: false, error: "Admin access only." };
-
         return SecurityShield.runOnce(`admin_payout_${payoutId}_${decision}`, async () => {
           const users = this.getUsers();
           const idx = users.findIndex(u => u.uid === targetUid);
           if (idx === -1) return { ok: false, error: "User not found." };
-
           const target = this.normalizeUser(users[idx]);
           const pIdx = target.payouts.findIndex(p => p.id === payoutId);
           if (pIdx === -1) return { ok: false, error: "Payout request not found." };
-
           const payout = target.payouts[pIdx];
-          if (payout.status === "Approved" || payout.status === "Rejected") {
-            return { ok: false, error: `Already ${payout.status}.` };
-          }
+          if (payout.status === "Approved" || payout.status === "Rejected") return { ok: false, error: `Already ${payout.status}.` };
 
           let refundEntry = null;
           if (decision === "approve") {
@@ -2655,14 +1872,7 @@
             const refundCoins = Number(payout.coins) || 0;
             target.coins += refundCoins;
             const refTx = "REFUND_" + payout.id;
-            refundEntry = {
-              txRef: refTx,
-              title: `Payout Rejected Refund (${payout.id})`,
-              coins: refundCoins,
-              type: "credit",
-              seal: await SecurityShield.sealLedger(target.uid, refundCoins, refTx),
-              time: new Date().toLocaleString()
-            };
+            refundEntry = { txRef: refTx, title: `Payout Rejected Refund (${payout.id})`, coins: refundCoins, type: "credit", seal: await SecurityShield.sealLedger(target.uid, refundCoins, refTx), time: new Date().toLocaleString() };
             target.ledger.unshift(refundEntry);
           }
 
@@ -2693,13 +1903,9 @@
 
     function switchTab(tab) {
       const user = MoneyGoEngine.getSessionUser();
-      if (tab === "admin" && !isAdminUser(user)) {
-        return showToast("Admin access only", true);
-      }
+      if (tab === "admin" && !isAdminUser(user)) return showToast("Admin access only", true);
       MoneyGoEngine.currentTab = tab;
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
       renderApp();
     }
 
@@ -2716,9 +1922,7 @@
           document.body.removeChild(temp);
         }
         showToast(`${label || "Copied"}: ${val}`);
-      } catch {
-        showToast(`${label || "Value"}: ${val}`);
-      }
+      } catch { showToast(`${label || "Value"}: ${val}`); }
     }
 
     function buildInviteMessage(code) {
@@ -2729,19 +1933,13 @@
     }
 
     function shareOnWhatsApp(code) {
-      const msg = encodeURIComponent(buildInviteMessage(code));
-      window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/?text=${encodeURIComponent(buildInviteMessage(code))}`, "_blank", "noopener,noreferrer");
     }
 
     async function shareInvite(code) {
       const text = buildInviteMessage(code);
       if (navigator.share) {
-        try {
-          await navigator.share({ title: "MoneyGo Invite", text });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+        try { await navigator.share({ title: "MoneyGo Invite", text }); return; } catch (err) { if (err && err.name === "AbortError") return; }
       }
       await copyText(text, "Invite message copied");
     }
@@ -2759,12 +1957,7 @@
       if (!link) return showToast("App link not available", true);
       const msg = `MoneyGo App Download / Open Link: ${link}`;
       if (navigator.share) {
-        try {
-          await navigator.share({ title: "MoneyGo App", text: msg, url: link });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+        try { await navigator.share({ title: "MoneyGo App", text: msg, url: link }); return; } catch (err) { if (err && err.name === "AbortError") return; }
       }
       await copyText(link, "App link copied");
     }
@@ -2778,10 +1971,7 @@
     async function handleDeleteAccount() {
       const user = MoneyGoEngine.getSessionUser();
       if (!user) return;
-      const confirmed = window.confirm(
-        `Delete account (${user.email})?\nAll your local coins, ledger entries, and payout records will be permanently removed.`
-      );
-      if (!confirmed) return;
+      if (!window.confirm(`Delete account (${user.email})?\nAll your local coins, ledger entries, and payout records will be permanently removed.`)) return;
       const res = await MoneyGoEngine.deleteCurrentAccount();
       if (!res.ok) return showToast(res.error || "Could not delete account", true);
       showToast("Account deleted.");
@@ -2798,11 +1988,7 @@
     async function handleWatchAd(btnEl) {
       if (btnEl) btnEl.disabled = true;
       const res = await MoneyGoEngine.watchDailyAd();
-      if (!res.ok) {
-        showToast(res.error, true);
-        renderApp();
-        return;
-      }
+      if (!res.ok) { showToast(res.error, true); renderApp(); return; }
       showToast(`Ad #${res.count}/3 complete! +${res.coins} Coins (Total: ${res.total})`);
       renderApp();
     }
@@ -2823,11 +2009,7 @@
     async function handleDailyCheckIn(btnEl) {
       if (btnEl) btnEl.disabled = true;
       const res = await MoneyGoEngine.claimDailyCheckIn();
-      if (!res.ok) {
-        showToast(res.error, true);
-        renderApp();
-        return;
-      }
+      if (!res.ok) { showToast(res.error, true); renderApp(); return; }
       showToast(`Check-In Day ${res.day}/7! +${res.coins} Coins (Total: ${res.total})`);
       renderApp();
     }
@@ -2847,13 +2029,9 @@
       const password = document.getElementById("authPassword").value;
       const privCb = document.getElementById("agreePrivacyCb");
       const termsCb = document.getElementById("agreeTermsCb");
-      const agreedPrivacy = Boolean(privCb && privCb.checked);
-      const agreedTerms = Boolean(termsCb && termsCb.checked);
-
-      if (!agreedPrivacy || !agreedTerms) {
+      if (!(privCb && privCb.checked) || !(termsCb && termsCb.checked)) {
         return showToast("Please tick both Privacy Policy and Terms & Conditions boxes", true);
       }
-
       if (MoneyGoEngine.authMode === "signup") {
         const name = document.getElementById("authName").value;
         const mobile = document.getElementById("authMobile").value;
@@ -2862,15 +2040,8 @@
         const humEl = document.getElementById("authHumanCb");
         const typedCap = (capEl ? capEl.value : MoneyGoEngine.signupCaptchaInput || "").trim().toUpperCase();
         const isHuman = Boolean(humEl ? humEl.checked : MoneyGoEngine.signupHumanVerified);
-        const captchaOk = typedCap === MoneyGoEngine.signupCaptchaCode;
-
-        if (!captchaOk) {
-          return showToast("Incorrect captcha code. Please verify captcha!", true);
-        }
-        if (!isHuman || !MoneyGoEngine.signupHumanVerified) {
-          return showToast("Please complete Captcha & Verify Human first!", true);
-        }
-
+        if (typedCap !== MoneyGoEngine.signupCaptchaCode) return showToast("Incorrect captcha code. Please verify captcha!", true);
+        if (!isHuman || !MoneyGoEngine.signupHumanVerified) return showToast("Please complete Captcha & Verify Human first!", true);
         const res = await MoneyGoEngine.signUp(name, mobile, email, password, ref, true, true, true);
         if (!res.ok) return showToast(res.error, true);
         showToast("Account created! +200 Signup coins credited.");
@@ -2892,10 +2063,7 @@
 
     async function handleWithdrawSubmit(e) {
       e.preventDefault();
-      const method = document.getElementById("wdMethod").value;
-      const destination = document.getElementById("wdDest").value;
-      const coins = document.getElementById("wdCoins").value;
-      const res = await MoneyGoEngine.requestWithdrawal(method, destination, coins);
+      const res = await MoneyGoEngine.requestWithdrawal(document.getElementById("wdMethod").value, document.getElementById("wdDest").value, document.getElementById("wdCoins").value);
       if (!res.ok) return showToast(res.error, true);
       showToast(`₹${res.payout.inr} payout requested! Credits within 24 hours.`);
       renderApp();
@@ -2903,8 +2071,7 @@
 
     function handleSaveBridge(e) {
       e.preventDefault();
-      const user = MoneyGoEngine.getSessionUser();
-      if (!isAdminUser(user)) return showToast("Admin access only", true);
+      if (!isAdminUser(MoneyGoEngine.getSessionUser())) return showToast("Admin access only", true);
       BackendBridge.saveConfig({
         supabaseUrl: document.getElementById("sbUrl").value.trim(),
         supabaseAnonKey: document.getElementById("sbKey").value.trim(),
@@ -2931,10 +2098,8 @@
     }
 
     async function handleRefreshAuditView() {
-      const result = await BackendBridge.fetchSupabaseAuditRows(50);
-      if (!result || !Array.isArray(result.rows)) {
-        return showToast("Audit view ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല (Supabase / RLS പരിശോധിക്കുക)", true);
-      }
+      const result = await BackendBridge.fetchSupabaseAuditRows(100);
+      if (!result || !Array.isArray(result.rows)) return showToast("Audit view ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല (Supabase / RLS പരിശോധിക്കുക)", true);
       MoneyGoEngine.remoteAuditRows = result.rows;
       showToast(`${result.source}-ൽ നിന്ന് ${result.rows.length} എൻട്രികൾ ലോഡ് ചെയ്തു`);
       renderApp();
@@ -2945,80 +2110,36 @@
       root.innerHTML = `
         <div class="card">
           <div class="hero-pic-wrap">
-            <div class="hero-pic">
-              <img src="./icon.png" alt="MoneyGo Icon" style="width:100%;height:100%;object-fit:cover;" />
-            </div>
-            <div>
-              <div class="card-title" style="margin-bottom:2px;">MoneyGo Rewards</div>
-              <div class="muted">${t("appSubtitle")}</div>
-            </div>
+            <div class="hero-pic"><img src="./icon.png" alt="MoneyGo Icon" style="width:100%;height:100%;object-fit:cover;" /></div>
+            <div><div class="card-title" style="margin-bottom:2px;">MoneyGo Rewards</div><div class="muted">${t("appSubtitle")}</div></div>
           </div>
-
           <div class="tabs-row">
             <button class="tab-toggle ${!isSignup ? "active" : ""}" onclick="MoneyGoEngine.authMode='login';renderApp();">${t("login")}</button>
             <button class="tab-toggle ${isSignup ? "active" : ""}" onclick="MoneyGoEngine.authMode='signup';renderApp();">${t("signup")}</button>
           </div>
-          <p class="muted" style="margin-bottom:14px;">
-            ${isSignup ? t("signupDescNew") : t("signupDescLogin")}
-          </p>
+          <p class="muted" style="margin-bottom:14px;">${isSignup ? t("signupDescNew") : t("signupDescLogin")}</p>
           <form onsubmit="handleAuthSubmit(event)">
             ${isSignup ? `
-              <div class="input-group">
-                <label>${t("fullName")}</label>
-                <input class="input" id="authName" type="text" required placeholder="Your name" />
-              </div>
-              <div class="input-group">
-                <label>${t("mobileNumber")}</label>
-                <input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" placeholder="e.g. 9876543210" />
-              </div>
+              <div class="input-group"><label>${t("fullName")}</label><input class="input" id="authName" type="text" required placeholder="Your name" /></div>
+              <div class="input-group"><label>${t("mobileNumber")}</label><input class="input" id="authMobile" type="tel" required minlength="10" maxlength="15" placeholder="e.g. 9876543210" /></div>
             ` : ""}
-            <div class="input-group">
-              <label>${t("email")}</label>
-              <input class="input" id="authEmail" type="email" required placeholder="you@example.com" />
-            </div>
-            <div class="input-group">
-              <label>${t("password")}</label>
-              <input class="input" id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" />
-            </div>
+            <div class="input-group"><label>${t("email")}</label><input class="input" id="authEmail" type="email" required placeholder="you@example.com" /></div>
+            <div class="input-group"><label>${t("password")}</label><input class="input" id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" /></div>
             ${isSignup ? `
-              <div class="input-group">
-                <label>${t("refCodeOpt")}</label>
-                <input class="input" id="authRef" type="text" placeholder="e.g. MGO1234" />
-              </div>
+              <div class="input-group"><label>${t("refCodeOpt")}</label><input class="input" id="authRef" type="text" placeholder="e.g. MGO1234" /></div>
               <div class="captcha-box">
-                <div class="captcha-code-row">
-                  <span class="captcha-challenge">${MoneyGoEngine.signupCaptchaCode}</span>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.refreshSignupCaptcha()">↻ New</button>
-                </div>
-                <div class="input-group" style="margin-bottom:8px;">
-                  <label>Captcha Code</label>
-                  <input class="input" id="authCaptchaInput" type="text" maxlength="8" value="${MoneyGoEngine.signupCaptchaInput}" oninput="MoneyGoEngine.signupCaptchaInput=this.value" placeholder="Enter captcha shown above" />
-                </div>
-                <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;">
-                  <input type="checkbox" id="authHumanCb" ${MoneyGoEngine.signupHumanVerified ? "checked" : ""} onchange="MoneyGoEngine.signupHumanVerified=this.checked" style="width:17px;height:17px;accent-color:var(--accent);" />
-                  <span style="font-size:13px;font-weight:600;">Verify Human (I am not a robot)</span>
-                </label>
-                ${MoneyGoEngine.signupHumanVerified
-                  ? `<span class="badge">✅ Human & Captcha Verified</span>`
-                  : `<button type="button" class="btn btn-secondary" onclick="MoneyGoEngine.verifySignupHumanAndCaptcha()">Verify Human & Captcha</button>`}
+                <div class="captcha-code-row"><span class="captcha-challenge">${MoneyGoEngine.signupCaptchaCode}</span><button type="button" class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.refreshSignupCaptcha()">↻ New</button></div>
+                <div class="input-group" style="margin-bottom:8px;"><label>Captcha Code</label><input class="input" id="authCaptchaInput" type="text" maxlength="8" value="${MoneyGoEngine.signupCaptchaInput}" oninput="MoneyGoEngine.signupCaptchaInput=this.value" placeholder="Enter captcha shown above" /></div>
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;"><input type="checkbox" id="authHumanCb" ${MoneyGoEngine.signupHumanVerified ? "checked" : ""} onchange="MoneyGoEngine.signupHumanVerified=this.checked" style="width:17px;height:17px;accent-color:var(--accent);" /><span style="font-size:13px;font-weight:600;">Verify Human (I am not a robot)</span></label>
+                ${MoneyGoEngine.signupHumanVerified ? `<span class="badge">✅ Human & Captcha Verified</span>` : `<button type="button" class="btn btn-secondary" onclick="MoneyGoEngine.verifySignupHumanAndCaptcha()">Verify Human & Captcha</button>`}
               </div>
             ` : ""}
-
-            <div class="terms-box">
-              <input type="checkbox" id="agreePrivacyCb" ${MoneyGoEngine.privacyAccepted ? "checked" : ""} onchange="MoneyGoEngine.privacyAccepted=this.checked" />
-              <div class="muted" style="font-size:12px;">${t("agreePrivacyLabel")}</div>
-            </div>
-
-            <div class="terms-box">
-              <input type="checkbox" id="agreeTermsCb" ${MoneyGoEngine.termsAccepted ? "checked" : ""} onchange="MoneyGoEngine.termsAccepted=this.checked" />
-              <div class="muted" style="font-size:12px;">${t("agreeTermsLabel")}</div>
-            </div>
-
+            <div class="terms-box"><input type="checkbox" id="agreePrivacyCb" ${MoneyGoEngine.privacyAccepted ? "checked" : ""} onchange="MoneyGoEngine.privacyAccepted=this.checked" /><div class="muted" style="font-size:12px;">${t("agreePrivacyLabel")}</div></div>
+            <div class="terms-box"><input type="checkbox" id="agreeTermsCb" ${MoneyGoEngine.termsAccepted ? "checked" : ""} onchange="MoneyGoEngine.termsAccepted=this.checked" /><div class="muted" style="font-size:12px;">${t("agreeTermsLabel")}</div></div>
             <div class="policy-btn-row">
               <button type="button" class="policy-open-btn" onclick="ActivityRunner.openPrivacy('agreePrivacyCb')">🔒 ${t("openPrivacyBtn")}</button>
               <button type="button" class="policy-open-btn" onclick="ActivityRunner.openTerms('agreeTermsCb')">📜 ${t("openTermsBtn")}</button>
             </div>
-
             <button class="btn btn-primary" type="submit">${isSignup ? t("createAccBtn") : t("loginBtn")}</button>
           </form>
         </div>
@@ -3037,203 +2158,51 @@
       const checkInMaxed = daysClaimed >= 7;
       const quoteText = getHourlyQuote(MoneyGoEngine.quoteOffset);
 
-      const activeSurveys = ActivityRotator.getActiveSurveys();
-      const activeTasks = ActivityRotator.getActiveTasks();
-      const activeGames = ActivityRotator.getActiveGames();
-
-      const surveysHtml = activeSurveys.map(s => `
-        <div class="task-item">
-          <div>
-            <div style="font-weight:700;font-size:13px;">${s.title}</div>
-            <div class="muted">${s.sub} • <strong>+${s.coins} Coins</strong></div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="ActivityRunner.openSurvey('${s.id}')">${t("startSurveyBtn")} +${s.coins}</button>
-        </div>
-      `).join("");
-
-      const tasksHtml = activeTasks.map(tk => `
-        <div class="task-item">
-          <div>
-            <div style="font-weight:700;font-size:13px;">${tk.title}</div>
-            <div class="muted">${tk.sub} • <strong>+${tk.coins} Coins</strong></div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="ActivityRunner.openTask('${tk.id}')">${t("startTaskBtn")} +${tk.coins}</button>
-        </div>
-      `).join("");
-
-      const gamesHtml = activeGames.map(gm => `
-        <div class="task-item">
-          <div>
-            <div style="font-weight:700;font-size:13px;">${gm.title}</div>
-            <div class="muted">${gm.sub} • <strong>+${gm.coins} Coins</strong></div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="ActivityRunner.openGame('${gm.id}')">${t("playGameBtn")} +${gm.coins}</button>
-        </div>
-      `).join("");
+      const surveysHtml = ActivityRotator.getActiveSurveys().map(s => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${s.title}</div><div class="muted">${s.sub} • <strong>+${s.coins} Coins</strong></div></div><button class="btn btn-primary btn-sm" onclick="ActivityRunner.openSurvey('${s.id}')">${t("startSurveyBtn")} +${s.coins}</button></div>`).join("");
+      const tasksHtml = ActivityRotator.getActiveTasks().map(tk => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${tk.title}</div><div class="muted">${tk.sub} • <strong>+${tk.coins} Coins</strong></div></div><button class="btn btn-primary btn-sm" onclick="ActivityRunner.openTask('${tk.id}')">${t("startTaskBtn")} +${tk.coins}</button></div>`).join("");
+      const gamesHtml = ActivityRotator.getActiveGames().map(gm => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">${gm.title}</div><div class="muted">${gm.sub} • <strong>+${gm.coins} Coins</strong></div></div><button class="btn btn-primary btn-sm" onclick="ActivityRunner.openGame('${gm.id}')">${t("playGameBtn")} +${gm.coins}</button></div>`).join("");
 
       const checkInActionHtml = checkInMaxed
         ? `<button class="btn btn-primary" disabled>${t("sevenDaysDoneBtn")}</button>`
         : (alreadyCheckedInToday
           ? `<button class="btn btn-primary" disabled>${t("claimedTodayBtn")}</button>`
-          : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-               <button class="btn btn-secondary" onclick="handleOpenCheckInAd()">${t("openCheckInAdBtn")}</button>
-               <button class="btn btn-primary" ${checkInAdOpenedToday ? "" : "disabled"} onclick="handleDailyCheckIn(this)">${t("claimCheckInBtn")} (${daysClaimed + 1}/7)</button>
-             </div>`);
+          : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary" onclick="handleOpenCheckInAd()">${t("openCheckInAdBtn")}</button><button class="btn btn-primary" ${checkInAdOpenedToday ? "" : "disabled"} onclick="handleDailyCheckIn(this)">${t("claimCheckInBtn")} (${daysClaimed + 1}/7)</button></div>`);
 
       const adActionHtml = adsLeft === 0
         ? `<button class="btn btn-primary" disabled>${t("dailyLimitReached")}</button>`
         : (pendingAdNo > 0
-          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-               <button class="btn btn-secondary" onclick="handleOpenDailyAd()">Open Ad #${pendingAdNo} Again</button>
-               <button class="btn btn-primary" onclick="handleWatchAd(this)">Claim +10 Coins</button>
-             </div>`
+          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary" onclick="handleOpenDailyAd()">Open Ad #${pendingAdNo} Again</button><button class="btn btn-primary" onclick="handleWatchAd(this)">Claim +10 Coins</button></div>`
           : `<button class="btn btn-primary" onclick="handleOpenDailyAd()">${t("watchAdBtn")} (${adsUsed + 1}/3) ${t("earnAdSuffix")}</button>`);
 
       root.innerHTML = `
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div class="card-title">${t("hiUser")} ${user.name}</div>
-              <div class="muted">100 Coins = ₹1.00 • ${t("minPayoutShort")} <strong style="color:var(--gold)">₹50</strong> • ${t("referralsLabel")} <strong style="color:var(--accent)">${refCount}</strong></div>
-            </div>
-            <span class="badge">${t("activeBadge")}</span>
-          </div>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="muted">${t("coinBalance")}</div>
-              <div class="stat-val">🪙 ${user.coins}</div>
-            </div>
-            <div class="stat-box">
-              <div class="muted">${t("estValue")}</div>
-              <div class="stat-val" style="color:var(--accent)">₹${(user.coins / 100).toFixed(2)}</div>
-            </div>
-          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="card-title">${t("hiUser")} ${user.name}</div><div class="muted">100 Coins = ₹1.00 • ${t("minPayoutShort")} <strong style="color:var(--gold)">₹50</strong> • ${t("referralsLabel")} <strong style="color:var(--accent)">${refCount}</strong></div></div><span class="badge">${t("activeBadge")}</span></div>
+          <div class="stat-grid"><div class="stat-box"><div class="muted">${t("coinBalance")}</div><div class="stat-val">🪙 ${user.coins}</div></div><div class="stat-box"><div class="muted">${t("estValue")}</div><div class="stat-val" style="color:var(--accent)">₹${(user.coins / 100).toFixed(2)}</div></div></div>
         </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("checkInTitle")}</div>
-            <span class="badge badge-info">${t("checkInBadge")}</span>
-          </div>
-          <p class="muted" style="margin-bottom:10px;">${t("checkInDesc")} <strong>${daysClaimed}/7</strong>.</p>
-          ${checkInActionHtml}
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("dailyAdsTitle")} (${adsUsed}/3)</div>
-            <span class="badge">${t("oneAdBadge")}</span>
-          </div>
-          <p class="muted" style="margin-bottom:10px;">${t("dailyAdsDesc")} <strong>${adsLeft}</strong>.</p>
-          ${adActionHtml}
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("surveysTitle")}</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="badge">${t("surveysBadge")}</span>
-              <button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button>
-            </div>
-          </div>
-          <p class="muted" style="margin-bottom:10px;">${t("surveysDesc")}</p>
-          ${surveysHtml}
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("tasksTitle")}</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="badge badge-info">${t("tasksBadge")}</span>
-              <button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button>
-            </div>
-          </div>
-          <p class="muted" style="margin-bottom:10px;">${t("tasksDesc")}</p>
-          ${tasksHtml}
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("gamesTitle")}</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="badge">${t("gamesBadge")}</span>
-              <button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button>
-            </div>
-          </div>
-          <p class="muted" style="margin-bottom:10px;">${t("gamesDesc")}</p>
-          ${gamesHtml}
-        </div>
-
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("checkInTitle")}</div><span class="badge badge-info">${t("checkInBadge")}</span></div><p class="muted" style="margin-bottom:10px;">${t("checkInDesc")} <strong>${daysClaimed}/7</strong>.</p>${checkInActionHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("dailyAdsTitle")} (${adsUsed}/3)</div><span class="badge">${t("oneAdBadge")}</span></div><p class="muted" style="margin-bottom:10px;">${t("dailyAdsDesc")} <strong>${adsLeft}</strong>.</p>${adActionHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("surveysTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge">${t("surveysBadge")}</span><button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("surveysDesc")}</p>${surveysHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("tasksTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-info">${t("tasksBadge")}</span><button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("tasksDesc")}</p>${tasksHtml}</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("gamesTitle")}</div><div style="display:flex;align-items:center;gap:6px;"><span class="badge">${t("gamesBadge")}</span><button class="btn btn-secondary btn-sm" onclick="handleRotateActivities()">↻</button></div></div><p class="muted" style="margin-bottom:10px;">${t("gamesDesc")}</p>${gamesHtml}</div>
         <div class="ad-slot-box" id="banner300x250Slot"></div>
-
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("referEarnTitle")}</div>
-            <span class="badge">${t("rateBadge")}</span>
-          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("referEarnTitle")}</div><span class="badge">${t("rateBadge")}</span></div>
           <p class="muted" style="margin-bottom:10px;">${t("referDesc")}</p>
-          <div class="task-item" style="margin-bottom:8px;">
-            <div>
-              <div style="font-weight:700;font-size:13px;color:var(--accent);">${t("youGet150")}</div>
-              <div class="muted">${t("youGet150Sub")}</div>
-            </div>
-            <span class="badge">₹1.50</span>
-          </div>
-          <div class="task-item" style="margin-bottom:10px;">
-            <div>
-              <div style="font-weight:700;font-size:13px;color:var(--gold);">${t("signupRefer300")}</div>
-              <div class="muted">${t("signupRefer300Sub")}</div>
-            </div>
-            <span class="badge badge-info">₹3.00</span>
-          </div>
-          <div class="ref-box">
-            <div>
-              <div class="muted" style="font-size:11px;">${t("yourRefCode")}</div>
-              <div class="ref-code">${user.myRef}</div>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="copyText('${user.myRef}', 'Referral code copied')">${t("copyBtn")}</button>
-          </div>
-          <p class="muted" style="font-size:12px;margin-bottom:10px;">
-            ${t("refRule1")}<br/>
-            ${t("refRule2")}
-          </p>
-          <div class="share-actions">
-            <button class="btn btn-primary" onclick="shareOnWhatsApp('${user.myRef}')">${t("waShare")}</button>
-            <button class="btn btn-secondary" onclick="shareInvite('${user.myRef}')">${t("shareInvite")}</button>
-          </div>
+          <div class="task-item" style="margin-bottom:8px;"><div><div style="font-weight:700;font-size:13px;color:var(--accent);">${t("youGet150")}</div><div class="muted">${t("youGet150Sub")}</div></div><span class="badge">₹1.50</span></div>
+          <div class="task-item" style="margin-bottom:10px;"><div><div style="font-weight:700;font-size:13px;color:var(--gold);">${t("signupRefer300")}</div><div class="muted">${t("signupRefer300Sub")}</div></div><span class="badge badge-info">₹3.00</span></div>
+          <div class="ref-box"><div><div class="muted" style="font-size:11px;">${t("yourRefCode")}</div><div class="ref-code">${user.myRef}</div></div><button class="btn btn-secondary btn-sm" onclick="copyText('${user.myRef}', 'Referral code copied')">${t("copyBtn")}</button></div>
+          <p class="muted" style="font-size:12px;margin-bottom:10px;">${t("refRule1")}<br/>${t("refRule2")}</p>
+          <div class="share-actions"><button class="btn btn-primary" onclick="shareOnWhatsApp('${user.myRef}')">${t("waShare")}</button><button class="btn btn-secondary" onclick="shareInvite('${user.myRef}')">${t("shareInvite")}</button></div>
         </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div class="card-title">${t("hourlyQuoteTitle")}</div>
-            <button class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.quoteOffset += 1; renderApp();">${t("nextQuote")}</button>
-          </div>
-          <div class="quote-box">
-            <div style="font-size:13px;line-height:1.5;font-weight:600;">“${quoteText}”</div>
-            <div class="muted" style="font-size:11px;margin-top:6px;">${t("quoteAutoNote")}</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">${t("offerwallTitle")}</div>
-          <p class="muted" style="margin-bottom:10px;">${t("offerwallDesc")}</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('cpx')">CPX Research</button>
-            <button class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('bitlabs')">BitLabs</button>
-          </div>
-        </div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">${t("hourlyQuoteTitle")}</div><button class="btn btn-secondary btn-sm" onclick="MoneyGoEngine.quoteOffset += 1; renderApp();">${t("nextQuote")}</button></div><div class="quote-box"><div style="font-size:13px;line-height:1.5;font-weight:600;">“${quoteText}”</div><div class="muted" style="font-size:11px;margin-top:6px;">${t("quoteAutoNote")}</div></div></div>
+        <div class="card"><div class="card-title">${t("offerwallTitle")}</div><p class="muted" style="margin-bottom:10px;">${t("offerwallDesc")}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('cpx')">CPX Research</button><button class="btn btn-secondary btn-sm" style="width:100%;padding:10px;" onclick="openOfferwall('bitlabs')">BitLabs</button></div></div>
       `;
-
       AdsterraLoader.mountBanner("banner300x250Slot", ADSTERRA_BANNER_300X250);
     }
 
     function renderWalletTab(root, user) {
       const selectedCoins = Number(MoneyGoEngine.selectedPayoutCoins) || 5000;
-      const quickButtonsHtml = QUICK_PAYOUT_TIERS.map(tier => `
-        <button type="button" class="quick-payout-btn ${selectedCoins === tier.coins ? "active" : ""}" onclick="selectQuickPayout(${tier.coins})">
-          ${tier.label}
-        </button>
-      `).join("");
+      const quickButtonsHtml = QUICK_PAYOUT_TIERS.map(tier => `<button type="button" class="quick-payout-btn ${selectedCoins === tier.coins ? "active" : ""}" onclick="selectQuickPayout(${tier.coins})">${tier.label}</button>`).join("");
 
       root.innerHTML = `
         <div class="card">
@@ -3242,47 +2211,19 @@
           <div class="muted">${t("cashEq")} <strong style="color:var(--accent)">₹${(user.coins / 100).toFixed(2)}</strong> ${t("minPayoutRule")}</div>
           <div class="muted" style="margin-top:4px;color:var(--info);">${t("credit24hNote")}</div>
         </div>
-
         <div class="card">
           <div class="card-title">${t("reqPayoutTitle")}</div>
           <form onsubmit="handleWithdrawSubmit(event)">
-            <div class="input-group">
-              <label>${t("payoutMethod")}</label>
-              <select id="wdMethod">
-                <option value="UPI (PhonePe / GPay / Paytm)">UPI (PhonePe / GPay / Paytm)</option>
-                <option value="Amazon Gift Voucher">Amazon Gift Voucher</option>
-                <option value="Flipkart Gift Voucher">Flipkart Gift Voucher</option>
-                <option value="Google Play Redeem Code">Google Play Redeem Code</option>
-                <option value="PayPal">PayPal</option>
-              </select>
-            </div>
-            <div class="input-group">
-              <label>${t("destLabel")}</label>
-              <input class="input" id="wdDest" type="text" required placeholder="name@upi or email@domain.com" />
-            </div>
-            <div class="input-group">
-              <label>Quick Payout Options (Min ₹50)</label>
-              <div class="quick-payout-grid">${quickButtonsHtml}</div>
-            </div>
-            <div class="input-group">
-              <label>${t("coinsRedeemLabel")}</label>
-              <input class="input" id="wdCoins" type="number" min="5000" step="100" required value="${selectedCoins}" oninput="MoneyGoEngine.selectedPayoutCoins=Number(this.value)||5000;" />
-            </div>
+            <div class="input-group"><label>${t("payoutMethod")}</label><select id="wdMethod"><option value="UPI (PhonePe / GPay / Paytm)">UPI (PhonePe / GPay / Paytm)</option><option value="Amazon Gift Voucher">Amazon Gift Voucher</option><option value="Flipkart Gift Voucher">Flipkart Gift Voucher</option><option value="Google Play Redeem Code">Google Play Redeem Code</option><option value="PayPal">PayPal</option></select></div>
+            <div class="input-group"><label>${t("destLabel")}</label><input class="input" id="wdDest" type="text" required placeholder="name@upi or email@domain.com" /></div>
+            <div class="input-group"><label>Quick Payout Options (Min ₹50)</label><div class="quick-payout-grid">${quickButtonsHtml}</div></div>
+            <div class="input-group"><label>${t("coinsRedeemLabel")}</label><input class="input" id="wdCoins" type="number" min="5000" step="100" required value="${selectedCoins}" oninput="MoneyGoEngine.selectedPayoutCoins=Number(this.value)||5000;" /></div>
             <button class="btn btn-primary" type="submit">${t("submitPayoutBtn")}</button>
           </form>
         </div>
-
         <div class="card">
           <div class="card-title">${t("payoutReqsTitle")} (${user.payouts.length})</div>
-          ${user.payouts.length === 0 ? `<p class="muted">${t("noPayouts")}</p>` : user.payouts.map(p => `
-            <div class="task-item">
-              <div>
-                <div style="font-weight:700;font-size:13px;">₹${p.inr} • ${p.method}</div>
-                <div class="muted">${p.destination} • ${p.time}</div>
-              </div>
-              <span class="badge ${p.status === "Rejected" ? "badge-danger" : "badge-info"}">${p.status}</span>
-            </div>
-          `).join("")}
+          ${user.payouts.length === 0 ? `<p class="muted">${t("noPayouts")}</p>` : user.payouts.map(p => `<div class="task-item"><div><div style="font-weight:700;font-size:13px;">₹${p.inr} • ${p.method}</div><div class="muted">${p.destination} • ${p.time}</div></div><span class="badge ${p.status === "Rejected" ? "badge-danger" : "badge-info"}">${p.status}</span></div>`).join("")}
         </div>
       `;
     }
@@ -3292,17 +2233,16 @@
         <div class="card">
           <div class="card-title">${t("ledgerTitle")}</div>
           <p class="muted" style="margin-bottom:12px;">${t("ledgerDesc")}</p>
-          ${user.ledger.length === 0 ? `<p class="muted">${t("noTx")}</p>` : user.ledger.map(item => `
-            <div class="task-item">
+          <div class="user-box" style="margin-bottom:0;">
+            <div class="user-box-header">
               <div>
-                <div style="font-weight:700;font-size:13px;">${item.title}</div>
-                <div class="muted">${item.time} • Seal: ${item.seal}</div>
+                <div style="font-weight:800;font-size:14px;">👤 ${user.name}</div>
+                <div class="muted">${user.email} • ID: ${user.uid}</div>
               </div>
-              <div style="font-weight:800;color:${item.coins >= 0 ? "var(--accent)" : "var(--danger)"}">
-                ${item.coins >= 0 ? "+" : ""}${item.coins}
-              </div>
+              <span class="badge">🪙 ${user.coins}</span>
             </div>
-          `).join("")}
+            ${renderCategoryBoxesHtml(user.ledger, t("noTx"))}
+          </div>
         </div>
       `;
     }
@@ -3315,11 +2255,7 @@
 
       const allUsers = MoneyGoEngine.getUsers().map(u => MoneyGoEngine.normalizeUser(u));
       const allPendingOrRecent = [];
-      allUsers.forEach(u => {
-        u.payouts.forEach(p => {
-          allPendingOrRecent.push({ user: u, payout: p });
-        });
-      });
+      allUsers.forEach(u => u.payouts.forEach(p => allPendingOrRecent.push({ user: u, payout: p })));
 
       const payoutsHtml = allPendingOrRecent.length === 0
         ? `<p class="muted">No payout requests yet.</p>`
@@ -3335,55 +2271,50 @@
                   </div>
                   <span class="badge ${p.status === "Approved" ? "" : (p.status === "Rejected" ? "badge-danger" : "badge-info")}">${p.status}</span>
                 </div>
-                ${!finalized ? `
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="handleAdminPayoutAction('${u.uid}', '${p.id}', 'approve')">Approve</button>
-                    <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="handleAdminPayoutAction('${u.uid}', '${p.id}', 'reject')">Reject & Refund</button>
-                  </div>
-                ` : ""}
+                ${!finalized ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="handleAdminPayoutAction('${u.uid}', '${p.id}', 'approve')">Approve</button><button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="handleAdminPayoutAction('${u.uid}', '${p.id}', 'reject')">Reject & Refund</button></div>` : ""}
               </div>
             `;
           }).join("");
 
-      const allAuditRows = Array.isArray(MoneyGoEngine.remoteAuditRows) ? MoneyGoEngine.remoteAuditRows : [];
       const selectedSource = MoneyGoEngine.auditSourceFilter || "all";
-      const filteredAuditRows = selectedSource === "all"
-        ? allAuditRows
-        : allAuditRows.filter(r => String(r.source_type || "general") === selectedSource);
+      const remoteRows = Array.isArray(MoneyGoEngine.remoteAuditRows) ? MoneyGoEngine.remoteAuditRows : [];
 
-      const auditHtml = Array.isArray(MoneyGoEngine.remoteAuditRows)
-        ? (filteredAuditRows.length === 0
-            ? `<p class="muted" style="margin-top:8px;">ഈ ഫിൽട്ടറിൽ എൻട്രികൾ ഒന്നുമില്ല.</p>`
-            : filteredAuditRows.map(r => {
-                const delta = Number(r.delta_coins ?? r.coins ?? 0);
-                const who = r.user_label || r.user_name || r.user_email || r.email || r.user_id || "Unknown";
-                const src = r.source_type || BackendBridge.detectSourceType(r.reason || r.title || "");
-                const timeText = r.created_at ? new Date(r.created_at).toLocaleString() : (r.time || "");
-                return `
-                  <div class="task-item">
-                    <div>
-                      <div style="font-weight:700;font-size:13px;">${who} • <span class="badge badge-info">${src}</span></div>
-                      <div class="muted">${r.reason || r.title || "Ledger Entry"}</div>
-                      <div class="muted">${r.user_email || r.email || r.user_id || ""} • ${timeText}</div>
-                    </div>
-                    <div style="font-weight:800;color:${delta >= 0 ? "var(--accent)" : "var(--danger)"}">
-                      ${delta >= 0 ? "+" : ""}${delta}
-                    </div>
-                  </div>
-                `;
-              }).join(""))
-        : `<p class="muted" style="margin-top:8px;">Supabase-ലെ Coin Ledger Audit വിവരങ്ങൾ കാണാൻ Refresh അമർത്തുക.</p>`;
+      const userBoxesHtml = allUsers.map(u => {
+        const localEntries = u.ledger.map(item => ({
+          ...item,
+          source_type: detectCategoryKey(item)
+        }));
+        const remoteForUser = remoteRows
+          .filter(r => (r.user_id && r.user_id === u.uid) || (r.user_email && r.user_email.toLowerCase() === u.email.toLowerCase()))
+          .map(r => ({
+            txRef: r.tx_ref,
+            title: r.reason || r.title || "Ledger Entry",
+            coins: Number(r.delta_coins ?? r.coins ?? 0),
+            source_type: r.source_type || detectCategoryKey(r),
+            time: r.created_at ? new Date(r.created_at).toLocaleString() : (r.time || "")
+          }));
 
-      const usersHtml = allUsers.map(u => `
-        <div class="task-item">
-          <div>
-            <div style="font-weight:700;font-size:13px;">${u.name} • <span style="color:var(--gold)">🪙 ${u.coins}</span></div>
-            <div class="muted">${u.email} • ID: ${u.uid}</div>
-            <div class="muted">Ref: ${u.myRef} • FP: ${u.deviceFp || "N/A"}</div>
+        const seenRefs = new Set();
+        const combinedEntries = [...remoteForUser, ...localEntries].filter(item => {
+          const key = item.txRef || `${item.title}_${item.coins}_${item.time}`;
+          if (seenRefs.has(key)) return false;
+          seenRefs.add(key);
+          return selectedSource === "all" || detectCategoryKey(item) === selectedSource;
+        });
+
+        return `
+          <div class="user-box">
+            <div class="user-box-header">
+              <div>
+                <div style="font-weight:800;font-size:14px;">👤 ${u.name}</div>
+                <div class="muted">${u.email} • ID: ${u.uid} • Ref: ${u.myRef}</div>
+              </div>
+              <span class="badge">🪙 ${u.coins} (₹${(u.coins / 100).toFixed(2)})</span>
+            </div>
+            ${renderCategoryBoxesHtml(combinedEntries, "ഈ കാറ്റഗറിയിൽ എൻട്രികൾ ഒന്നുമില്ല.")}
           </div>
-          <span class="badge">₹${(u.coins / 100).toFixed(2)}</span>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       const remoteHtml = Array.isArray(MoneyGoEngine.remoteWallets)
         ? `<div class="code-box">${JSON.stringify(MoneyGoEngine.remoteWallets, null, 2)}</div>`
@@ -3392,44 +2323,36 @@
       root.innerHTML = `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div class="card-title">👑 Admin Overview</div>
-              <div class="muted">Visible only to <strong>${ADMIN_EMAIL}</strong></div>
-            </div>
+            <div><div class="card-title">👑 Admin Overview</div><div class="muted">Visible only to <strong>${ADMIN_EMAIL}</strong></div></div>
             <span class="badge badge-info">${allUsers.length} Users</span>
           </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">📊 User Boxes & Category Breakdown</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="handleRefreshAuditView()">Sync Cloud</button>
+          </div>
+          <div class="input-group" style="margin-bottom:12px;">
+            <label>Filter Categories Across All User Boxes</label>
+            <select onchange="MoneyGoEngine.auditSourceFilter=this.value;renderApp();">
+              <option value="all" ${selectedSource === "all" ? "selected" : ""}>All Categories</option>
+              <option value="check_in" ${selectedSource === "check_in" ? "selected" : ""}>📅 Daily Check-In</option>
+              <option value="daily_ad" ${selectedSource === "daily_ad" ? "selected" : ""}>📺 Daily Ads</option>
+              <option value="survey" ${selectedSource === "survey" ? "selected" : ""}>📝 Surveys</option>
+              <option value="task" ${selectedSource === "task" ? "selected" : ""}>⚡ Tasks</option>
+              <option value="game" ${selectedSource === "game" ? "selected" : ""}>🎮 Games</option>
+              <option value="referral_bonus" ${selectedSource === "referral_bonus" ? "selected" : ""}>🎁 Referral & Signup</option>
+              <option value="payout" ${selectedSource === "payout" ? "selected" : ""}>💳 Wallet / Payout</option>
+            </select>
+          </div>
+          ${userBoxesHtml}
         </div>
 
         <div class="card">
           <div class="card-title">💸 Payout Requests (${allPendingOrRecent.length})</div>
           <p class="muted" style="margin-bottom:10px;">Approve paid requests or Reject to automatically refund coins to the user's ledger.</p>
           ${payoutsHtml}
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <div class="card-title" style="margin:0;">📊 Coin Ledger Audit View</div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="handleRefreshAuditView()">Refresh</button>
-          </div>
-          <div class="input-group" style="margin-bottom:10px;">
-            <label>Filter by Source Type</label>
-            <select onchange="MoneyGoEngine.auditSourceFilter=this.value;renderApp();">
-              <option value="all" ${selectedSource === "all" ? "selected" : ""}>All Sources</option>
-              <option value="daily_ad" ${selectedSource === "daily_ad" ? "selected" : ""}>Daily Ad</option>
-              <option value="check_in" ${selectedSource === "check_in" ? "selected" : ""}>Check-In</option>
-              <option value="survey" ${selectedSource === "survey" ? "selected" : ""}>Survey</option>
-              <option value="task" ${selectedSource === "task" ? "selected" : ""}>Task</option>
-              <option value="game" ${selectedSource === "game" ? "selected" : ""}>Game</option>
-              <option value="referral_bonus" ${selectedSource === "referral_bonus" ? "selected" : ""}>Referral / Signup</option>
-              <option value="payout" ${selectedSource === "payout" ? "selected" : ""}>Payout</option>
-            </select>
-          </div>
-          ${auditHtml}
-        </div>
-
-        <div class="card">
-          <div class="card-title">👥 All Registered Users (${allUsers.length})</div>
-          ${usersHtml}
         </div>
 
         <div class="card">
@@ -3450,15 +2373,9 @@
       const supportCardHtml = `
         <div class="card">
           <div class="card-title">🛟 Help & Support</div>
-          <p class="muted" style="margin-bottom:10px;">
-            Need help with payouts, referrals, your account, or anything else? Reach out via email.
-          </p>
-          <p class="muted" style="margin-bottom:10px;">
-            Support Email: <strong>${SUPPORT_EMAIL}</strong>
-          </p>
-          <a class="btn btn-primary" style="text-align:center;text-decoration:none;display:inline-block;" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`MoneyGo Support — ${user.uid}`)}">
-            ✉️ Email Support
-          </a>
+          <p class="muted" style="margin-bottom:10px;">Need help with payouts, referrals, your account, or anything else? Reach out via email.</p>
+          <p class="muted" style="margin-bottom:10px;">Support Email: <strong>${SUPPORT_EMAIL}</strong></p>
+          <a class="btn btn-primary" style="text-align:center;text-decoration:none;display:inline-block;" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`MoneyGo Support — ${user.uid}`)}">✉️ Email Support</a>
         </div>
       `;
 
@@ -3496,34 +2413,14 @@ create table if not exists public.payout_requests (
         <div class="card">
           <div class="card-title">${t("bridgeTitle")}</div>
           <form onsubmit="handleSaveBridge(event)">
-            <div class="input-group">
-              <label>${t("appShareInputLabel")}</label>
-              <input class="input" id="appShareUrl" type="url" value="${cfg.appShareUrl || ""}" placeholder="https://adheebksr1.github.io/MoneyGo/" />
-            </div>
-            <div class="input-group">
-              <label>Supabase Project URL</label>
-              <input class="input" id="sbUrl" type="url" value="${cfg.supabaseUrl || ""}" placeholder="https://xxxx.supabase.co" />
-            </div>
-            <div class="input-group">
-              <label>Supabase Anon / Publishable Key</label>
-              <input class="input" id="sbKey" type="text" value="${cfg.supabaseAnonKey || ""}" placeholder="sb_publishable_... or eyJ..." />
-            </div>
-            <div class="input-group">
-              <label>Offerwall App ID (CPX / BitLabs)</label>
-              <input class="input" id="owAppId" type="text" value="${cfg.offerwallAppId || ""}" placeholder="Your App ID" />
-            </div>
+            <div class="input-group"><label>${t("appShareInputLabel")}</label><input class="input" id="appShareUrl" type="url" value="${cfg.appShareUrl || ""}" placeholder="https://adheebksr1.github.io/MoneyGo/" /></div>
+            <div class="input-group"><label>Supabase Project URL</label><input class="input" id="sbUrl" type="url" value="${cfg.supabaseUrl || ""}" placeholder="https://xxxx.supabase.co" /></div>
+            <div class="input-group"><label>Supabase Anon / Publishable Key</label><input class="input" id="sbKey" type="text" value="${cfg.supabaseAnonKey || ""}" placeholder="sb_publishable_... or eyJ..." /></div>
+            <div class="input-group"><label>Offerwall App ID (CPX / BitLabs)</label><input class="input" id="owAppId" type="text" value="${cfg.offerwallAppId || ""}" placeholder="Your App ID" /></div>
             <button class="btn btn-primary" type="submit">${t("saveSettingsBtn")}</button>
           </form>
-
-          <div style="margin-top:14px;">
-            <div class="muted"><strong>${t("postbackLabel")}</strong></div>
-            <div class="code-box">${BackendBridge.getPostbackTemplate()}</div>
-          </div>
-
-          <div style="margin-top:12px;">
-            <div class="muted"><strong>${t("schemaLabel")}</strong></div>
-            <div class="code-box">${sqlSchema}</div>
-          </div>
+          <div style="margin-top:14px;"><div class="muted"><strong>${t("postbackLabel")}</strong></div><div class="code-box">${BackendBridge.getPostbackTemplate()}</div></div>
+          <div style="margin-top:12px;"><div class="muted"><strong>${t("schemaLabel")}</strong></div><div class="code-box">${sqlSchema}</div></div>
         </div>
       ` : "";
 
@@ -3536,37 +2433,21 @@ create table if not exists public.payout_requests (
           <p class="muted">${t("myRefLabel")} <strong style="color:var(--gold)">${user.myRef}</strong></p>
           <p class="muted">${t("totalRefLabel")} <strong>${Number(user.referralCount) || 0}</strong></p>
           <p class="muted">${t("fpLabel")} <strong>${user.deviceFp}</strong></p>
-          <p class="muted" style="margin-top:6px;">
-            <span class="badge">${t("shieldActive")}</span>
-          </p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-            <button class="btn btn-secondary" onclick="ActivityRunner.openPrivacy(null)">🔒 Privacy Policy</button>
-            <button class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">📜 Terms & Conditions</button>
-          </div>
+          <p class="muted" style="margin-top:6px;"><span class="badge">${t("shieldActive")}</span></p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button class="btn btn-secondary" onclick="ActivityRunner.openPrivacy(null)">🔒 Privacy Policy</button><button class="btn btn-secondary" onclick="ActivityRunner.openTerms(null)">📜 Terms & Conditions</button></div>
           <button class="btn btn-secondary" style="margin-top:8px;" onclick="ActivityRunner.openAbout()">${t("aboutUsBtn")}</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button class="btn btn-secondary" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button>
-            <button class="btn btn-danger-text" onclick="handleDeleteAccount()">${t("deleteAccBtn")}</button>
-          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button class="btn btn-secondary" onclick="MoneyGoEngine.logout()">${t("logoutBtn")}</button><button class="btn btn-danger-text" onclick="handleDeleteAccount()">${t("deleteAccBtn")}</button></div>
         </div>
-
         <div class="ad-slot-box" id="banner320x50Slot"></div>
-
         ${supportCardHtml}
-
         <div class="card">
           <div class="card-title">${t("appLinkTitle")}</div>
           <p class="muted" style="margin-bottom:10px;">${t("appLinkDesc")}</p>
           <div class="code-box" style="margin-bottom:10px;">${activeLink || t("noLinkYet")}</div>
-          <div class="share-actions">
-            <button class="btn btn-primary" onclick="openAppDownloadLink()">${t("openDownloadBtn")}</button>
-            <button class="btn btn-secondary" onclick="shareAppLink()">${t("shareAppLinkBtn")}</button>
-          </div>
+          <div class="share-actions"><button class="btn btn-primary" onclick="openAppDownloadLink()">${t("openDownloadBtn")}</button><button class="btn btn-secondary" onclick="shareAppLink()">${t("shareAppLinkBtn")}</button></div>
         </div>
-
         ${adminSettingsCard}
       `;
-
       AdsterraLoader.mountBanner("banner320x50Slot", ADSTERRA_BANNER_320X50);
     }
 
@@ -3592,14 +2473,9 @@ create table if not exists public.payout_requests (
       nav.style.display = "grid";
       nav.classList.toggle("admin-nav", adminActive);
       if (adminBtn) adminBtn.style.display = adminActive ? "flex" : "none";
-      if (!adminActive && MoneyGoEngine.currentTab === "admin") {
-        MoneyGoEngine.currentTab = "earn";
-      }
+      if (!adminActive && MoneyGoEngine.currentTab === "admin") MoneyGoEngine.currentTab = "earn";
 
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === MoneyGoEngine.currentTab);
-      });
-
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === MoneyGoEngine.currentTab));
       headerCoins.textContent = `🪙 ${user.coins}`;
 
       if (MoneyGoEngine.currentTab === "wallet") renderWalletTab(root, user);
