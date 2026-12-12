@@ -1461,6 +1461,87 @@
           return { rows: await ledgerRes.json(), source: "coin_ledger" };
         } catch { return null; }
       },
+      async lookupUserWalletAndLedger(targetUid) {
+        const cleanUid = String(targetUid || "").trim();
+        if (!cleanUid) return { ok: false, error: "Enter a User ID first." };
+
+        const localUsers = MoneyGoEngine.getUsers().map(u => MoneyGoEngine.normalizeUser(u));
+        const localUser = localUsers.find(u => u.uid.toLowerCase() === cleanUid.toLowerCase()) || null;
+
+        let remoteWallet = null;
+        let remoteLedger = [];
+
+        if (this.isSupabaseReady()) {
+          const cfg = this.getConfig();
+          const headers = { "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey };
+          const resolvedUid = localUser ? localUser.uid : cleanUid;
+          try {
+            const wUrl = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/wallets?user_id=eq.${encodeURIComponent(resolvedUid)}&select=*&limit=1`;
+            const wRes = await fetch(wUrl, { headers });
+            if (wRes.ok) {
+              const wArr = await wRes.json();
+              if (Array.isArray(wArr) && wArr.length > 0) remoteWallet = wArr[0];
+            }
+          } catch {}
+
+          try {
+            const lUrl = `${cfg.supabaseUrl.replace(/\/+$/, "")}/rest/v1/coin_ledger?user_id=eq.${encodeURIComponent(resolvedUid)}&select=*&order=created_at.desc&limit=30`;
+            const lRes = await fetch(lUrl, { headers });
+            if (lRes.ok) {
+              const lArr = await lRes.json();
+              if (Array.isArray(lArr)) remoteLedger = lArr;
+            }
+          } catch {}
+        }
+
+        if (!localUser && !remoteWallet && remoteLedger.length === 0) {
+          return { ok: false, error: `No wallet or ledger found for "${cleanUid}".` };
+        }
+
+        const balance = remoteWallet ? Number(remoteWallet.coins) || 0 : (localUser ? Number(localUser.coins) || 0 : 0);
+        const email = (remoteWallet && remoteWallet.email) || (localUser && localUser.email) || "—";
+        const name = (localUser && localUser.name) || "Supabase User";
+        const uid = (remoteWallet && remoteWallet.user_id) || (localUser && localUser.uid) || cleanUid;
+
+        const mergedMap = new Map();
+        remoteLedger.forEach(r => {
+          const key = r.tx_ref || `${r.reason}_${r.delta_coins}_${r.created_at}`;
+          mergedMap.set(key, {
+            txRef: r.tx_ref || "—",
+            title: r.reason || "Ledger Entry",
+            coins: Number(r.delta_coins) || 0,
+            source_type: r.source_type || detectCategoryKey(r),
+            time: r.created_at ? new Date(r.created_at).toLocaleString() : ""
+          });
+        });
+
+        if (localUser && Array.isArray(localUser.ledger)) {
+          localUser.ledger.forEach(item => {
+            const key = item.txRef || `${item.title}_${item.coins}_${item.time}`;
+            if (!mergedMap.has(key)) {
+              mergedMap.set(key, {
+                txRef: item.txRef || "—",
+                title: item.title || "Ledger Entry",
+                coins: Number(item.coins) || 0,
+                source_type: detectCategoryKey(item),
+                time: item.time || ""
+              });
+            }
+          });
+        }
+
+        return {
+          ok: true,
+          record: {
+            uid,
+            name,
+            email,
+            balance,
+            source: remoteWallet ? "Supabase + Local" : "Local",
+            entries: Array.from(mergedMap.values())
+          }
+        };
+      },
       buildOfferwallUrl(provider, user) {
         const cfg = this.getConfig();
         const appId = (cfg.offerwallAppId || "DEMO_APP_ID").trim();
@@ -1490,6 +1571,9 @@
       remoteWallets: null,
       remoteAuditRows: null,
       auditSourceFilter: "all",
+      adminLookupUid: "",
+      adminLookupResult: null,
+      adminLookupLoading: false,
       refreshSignupCaptcha() {
         this.signupCaptchaCode = generateCaptchaCode();
         this.signupCaptchaInput = "";
@@ -1647,6 +1731,7 @@
         this.currentTab = "earn";
         this.remoteWallets = null;
         this.remoteAuditRows = null;
+        this.adminLookupResult = null;
         this.privacyAccepted = false;
         this.termsAccepted = false;
         this.signupDraft = { name: "", mobile: "", email: "", ref: "" };
@@ -1667,6 +1752,7 @@
           this.currentTab = "earn";
           this.remoteWallets = null;
           this.remoteAuditRows = null;
+          this.adminLookupResult = null;
           this.privacyAccepted = false;
           this.termsAccepted = false;
           localStorage.removeItem(STORAGE_KEYS.SESSION);
@@ -2033,6 +2119,26 @@
       safeRenderApp();
     }
 
+    async function handleAdminUserLookup(e) {
+      if (e) e.preventDefault();
+      if (!isAdminUser(MoneyGoEngine.getSessionUser())) return showToast("Admin access only", true);
+      const inp = document.getElementById("adminLookupUidInput");
+      const queryUid = (inp ? inp.value : MoneyGoEngine.adminLookupUid || "").trim();
+      MoneyGoEngine.adminLookupUid = queryUid;
+      MoneyGoEngine.adminLookupLoading = true;
+      safeRenderApp();
+      const res = await BackendBridge.lookupUserWalletAndLedger(queryUid);
+      MoneyGoEngine.adminLookupLoading = false;
+      if (!res.ok) {
+        MoneyGoEngine.adminLookupResult = { error: res.error };
+        showToast(res.error, true);
+      } else {
+        MoneyGoEngine.adminLookupResult = { record: res.record };
+        showToast(`Loaded ${res.record.uid} (${res.record.balance} Coins)`);
+      }
+      safeRenderApp();
+    }
+
     async function handleRefreshRemoteWallets() {
       const rows = await BackendBridge.fetchSupabaseRows("wallets");
       if (!rows) return showToast("Supabase not connected or RLS blocked read", true);
@@ -2164,6 +2270,46 @@
         root.innerHTML = `<div class="card"><div class="card-title">Access Denied</div><p class="muted">Admin only.</p></div>`;
         return;
       }
+
+      const lookupState = MoneyGoEngine.adminLookupResult;
+      let lookupResultHtml = "";
+      if (MoneyGoEngine.adminLookupLoading) {
+        lookupResultHtml = `<p class="muted" style="margin-top:8px;">Loading wallet & ledger...</p>`;
+      } else if (lookupState && lookupState.error) {
+        lookupResultHtml = `<div class="task-item" style="margin-top:10px;border-color:rgba(239,68,68,0.4);"><div style="color:#fca5a5;font-size:13px;font-weight:600;">${escapeAttr(lookupState.error)}</div></div>`;
+      } else if (lookupState && lookupState.record) {
+        const rec = lookupState.record;
+        lookupResultHtml = `
+          <div class="user-box" style="margin-top:12px;margin-bottom:0;">
+            <div class="user-box-header">
+              <div>
+                <div style="font-weight:800;font-size:14px;">👤 ${escapeAttr(rec.name)}</div>
+                <div class="muted">${escapeAttr(rec.email)} • ID: <strong>${escapeAttr(rec.uid)}</strong> • ${escapeAttr(rec.source)}</div>
+              </div>
+              <span class="badge">🪙 ${rec.balance} (₹${(rec.balance / 100).toFixed(2)})</span>
+            </div>
+            ${renderCategoryBoxesHtml(rec.entries, "No ledger records found for this user.")}
+          </div>
+        `;
+      }
+
+      const quickCheckerCardHtml = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div class="card-title" style="margin:0;">🔎 Admin Wallet & Ledger Checker</div>
+            <span class="badge">Admin Only</span>
+          </div>
+          <p class="muted" style="margin-bottom:10px;">ഏതെങ്കിലും User ID അടിച്ച് <strong>Load</strong> അമർത്തി ആ യൂസറുടെ വാലറ്റ് ബാലൻസും ലെഡ്ജർ ഹിസ്റ്ററിയും കാണാം.</p>
+          <form onsubmit="handleAdminUserLookup(event)">
+            <div class="row" style="margin-top:0;">
+              <input class="input" id="adminLookupUidInput" type="text" value="${escapeAttr(MoneyGoEngine.adminLookupUid || "")}" oninput="MoneyGoEngine.adminLookupUid=this.value" placeholder="User ID (ഉദാ: MGO_Y923RB)" />
+              <button class="btn btn-primary btn-sm" type="submit" ${MoneyGoEngine.adminLookupLoading ? "disabled" : ""}>${MoneyGoEngine.adminLookupLoading ? "..." : "Load"}</button>
+            </div>
+          </form>
+          ${lookupResultHtml}
+        </div>
+      `;
+
       const allUsers = MoneyGoEngine.getUsers().map(u => MoneyGoEngine.normalizeUser(u));
       const allPendingOrRecent = [];
       allUsers.forEach(u => u.payouts.forEach(p => allPendingOrRecent.push({ user: u, payout: p })));
@@ -2203,6 +2349,7 @@
 
       root.innerHTML = `
         <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="card-title">👑 Admin Overview</div><div class="muted">Visible only to <strong>${escapeAttr(ADMIN_EMAIL)}</strong></div></div><span class="badge badge-info">${allUsers.length} Users</span></div></div>
+        ${quickCheckerCardHtml}
         <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><div class="card-title" style="margin:0;">📊 User Boxes & Category Breakdown</div><button type="button" class="btn btn-secondary btn-sm" onclick="handleRefreshAuditView()">Sync Cloud</button></div><div class="input-group" style="margin-bottom:12px;"><label>Filter Categories Across All User Boxes</label><select onchange="MoneyGoEngine.auditSourceFilter=this.value;safeRenderApp();"><option value="all" ${selectedSource === "all" ? "selected" : ""}>All Categories</option><option value="check_in" ${selectedSource === "check_in" ? "selected" : ""}>📅 Daily Check-In</option><option value="daily_ad" ${selectedSource === "daily_ad" ? "selected" : ""}>📺 Daily Ads</option><option value="survey" ${selectedSource === "survey" ? "selected" : ""}>📝 Surveys</option><option value="task" ${selectedSource === "task" ? "selected" : ""}>⚡ Tasks</option><option value="game" ${selectedSource === "game" ? "selected" : ""}>🎮 Games</option><option value="referral_bonus" ${selectedSource === "referral_bonus" ? "selected" : ""}>🎁 Referral & Signup</option><option value="payout" ${selectedSource === "payout" ? "selected" : ""}>💳 Wallet / Payout</option></select></div>${userBoxesHtml}</div>
         <div class="card"><div class="card-title">💸 Payout Requests (${allPendingOrRecent.length})</div><p class="muted" style="margin-bottom:10px;">Approve paid requests or Reject to automatically refund coins to the user's ledger.</p>${payoutsHtml}</div>
         <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="card-title">☁️ Supabase Wallets Check</div><button type="button" class="btn btn-secondary btn-sm" onclick="handleRefreshRemoteWallets()">Refresh</button></div>${remoteHtml}</div>
